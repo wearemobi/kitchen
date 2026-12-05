@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Badge, Button } from "@kitchen/common";
 import { listOpenOrders } from "../../lib/api";
+import OrderPaymentDialog from "./OrderPaymentDialog";
 
 type ListedOrder = NonNullable<
   Awaited<ReturnType<typeof listOpenOrders>>["items"]
@@ -35,6 +36,8 @@ export default function OpenOrdersDialog({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [orders, setOrders] = useState<OpenOrder[]>([]);
+  const [payingOrder, setPayingOrder] = useState<OpenOrder | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,7 +54,7 @@ export default function OpenOrdersDialog({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   return (
     <div
@@ -124,7 +127,10 @@ export default function OpenOrdersDialog({
                     variant={isPaid ? "secondary" : "accent"}
                     size="sm"
                     disabled={isPaid}
-                    onClick={() => onLoadOrder?.(order)}
+                    onClick={() => {
+                      onLoadOrder?.(order);
+                      if (!isPaid) setPayingOrder(order);
+                    }}
                   >
                     Cobrar
                   </Button>
@@ -133,6 +139,13 @@ export default function OpenOrdersDialog({
             );
           })}
         </ul>
+        {payingOrder ? (
+          <OrderPaymentDialog
+            order={payingOrder}
+            onClose={() => setPayingOrder(null)}
+            onCompleted={() => setRefreshKey((key) => key + 1)}
+          />
+        ) : null}
       </div>
     </div>
   );
