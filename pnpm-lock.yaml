@@ -17,6 +17,9 @@ importers:
       '@kitchen/common':
         specifier: workspace:*
         version: link:../../packages/common
+      '@wearemobi/pay':
+        specifier: ^0.1.0
+        version: 0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: ^1.75.0
         version: 1.75.0(@types/react@19.3.0)(react@19.3.1)
@@ -964,6 +967,12 @@ packages:
 
   '@vitest/spy@5.1.0':
     resolution: {integrity: sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==}
+
+  '@wearemobi/pay@0.1.0':
+    resolution: {integrity: sha512-NBudm3gPq85AH8nxnImFWTDAxEzEbgeokuesQQgak1XWEoYBuYsds31fYdDDfxQiGNAdlkbhAEp8B6waYtMlHQ==, tarball: https://npm.pkg.github.com/download/@wearemobi/pay/0.1.0/502be683197bc90b9e7a9365cb2f7ac115800523}
+    peerDependencies:
+      react: ^19.0.0
+      react-dom: ^19.0.0
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
@@ -2196,6 +2205,11 @@ snapshots:
       vite: 8.3.8(@types/node@22.20.5)(esbuild@0.28.2)(jiti@2.7.0)
 
   '@vitest/spy@5.1.0': {}
+
+  '@wearemobi/pay@0.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   agent-base@7.1.4: {}
 

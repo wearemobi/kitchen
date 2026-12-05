@@ -13,6 +13,9 @@ import { listOpenOrders } from "../../lib/api";
 
 vi.mock("../../lib/api", () => ({
   listOpenOrders: vi.fn(),
+  API_BASE_URL: "https://api.test",
+  resolveTenantId: () => "tenant-1",
+  api: { GET: vi.fn(), POST: vi.fn() },
 }));
 
 const paidOrder = {
