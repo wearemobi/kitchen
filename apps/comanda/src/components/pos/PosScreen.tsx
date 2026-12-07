@@ -250,25 +250,37 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
           </button>
         ))}
       </div>
-      <main
-        className="flex-1 overflow-y-auto p-3"
-        style={{ zoom: fontScale === "sm" ? 0.9 : fontScale === "lg" ? 1.12 : 1 }}
-      >
-        {loading && <p className="animate-pulse text-sm text-muted-foreground">Cargando menú…</p>}
-        {error && (
-          <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/15 px-4 py-2 text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        {!loading && !error && <ProductGrid products={filtered} columns={columns} />}
-      </main>
+      <div className="flex min-h-0 flex-1">
+        <main
+          className="min-w-0 flex-1 overflow-y-auto p-3"
+          style={{ zoom: fontScale === "sm" ? 0.9 : fontScale === "lg" ? 1.12 : 1 }}
+        >
+          {loading && <p className="animate-pulse text-sm text-muted-foreground">Cargando menú…</p>}
+          {error && (
+            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/15 px-4 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          {!loading && !error && <ProductGrid products={filtered} columns={columns} />}
+        </main>
+
+        <aside className="hidden w-[380px] shrink-0 lg:block">
+          <Cart
+            variant="panel"
+            onClose={() => setCartOpen(false)}
+            onSend={handleSend}
+            sending={sending}
+            sendError={sendError}
+          />
+        </aside>
+      </div>
 
       {items.length > 0 && (
         <Button
           variant="accent"
           size="lg"
           onClick={() => setCartOpen(true)}
-          className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full px-6 shadow-lg"
+          className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 rounded-full px-6 shadow-lg lg:hidden"
         >
           <ShoppingBag className="h-4 w-4" aria-hidden="true" />
           <span>Ver carrito ({items.length})</span>
@@ -277,6 +289,7 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
 
       {cartOpen && (
         <Cart
+          variant="drawer"
           onClose={() => setCartOpen(false)}
           onSend={handleSend}
           sending={sending}
