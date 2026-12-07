@@ -113,10 +113,10 @@ export function oldestActiveStationStart(tickets: Ticket[] | undefined | null): 
     const status = ticket.status ?? "";
     return status !== "READY" && status !== "COMPLETED" && status !== "CANCELLED";
   });
-  const source = active.length > 0 ? active : tickets;
+  if (active.length === 0) return undefined;
   let oldest: string | undefined;
   let oldestMs = Number.POSITIVE_INFINITY;
-  for (const ticket of source) {
+  for (const ticket of active) {
     const iso =
       (ticket as { started_at?: string }).started_at ??
       (ticket as { startedAt?: string }).startedAt ??

@@ -119,4 +119,22 @@ describe("SPEC-WKDS2 timers", () => {
     ];
     expect(oldestActiveStationStart(tickets)).toBe(iso(8));
   });
+
+  it("retorna undefined cuando no hay comandas activas (SPEC-KSAT6)", () => {
+    const tickets = [
+      ticket({ id: "r1", status: "READY", created_at: iso(30), started_at: iso(30) } as never),
+      ticket({ id: "c1", status: "COMPLETED", created_at: iso(40), started_at: iso(40) } as never),
+      ticket({ id: "x1", status: "CANCELLED", created_at: iso(50), started_at: iso(50) } as never),
+    ];
+    expect(oldestActiveStationStart(tickets)).toBeUndefined();
+  });
+
+  it("ignora tickets cerrados y usa la activa más antigua (SPEC-KSAT6)", () => {
+    const tickets = [
+      ticket({ id: "old-closed", status: "READY", created_at: iso(120), started_at: iso(120) } as never),
+      ticket({ id: "active-newer", status: "IN_PROGRESS", created_at: iso(5), started_at: iso(5) } as never),
+      ticket({ id: "active-older", status: "PENDING", created_at: iso(12), started_at: iso(12) } as never),
+    ];
+    expect(oldestActiveStationStart(tickets)).toBe(iso(12));
+  });
 });

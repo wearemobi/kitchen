@@ -9,6 +9,8 @@ const LEVEL_STYLES: Record<TimerLevel, string> = {
   red: "bg-red-500/20 text-red-400 animate-pulse",
 };
 
+const ACTIVE_STYLE = "bg-black/20 text-white ring-1 ring-white/30";
+
 interface StationTimerProps {
   station?: { tickets?: unknown[] } | null;
   tickets?: unknown[] | null;
@@ -28,6 +30,8 @@ interface StationTimerProps {
   endTime?: string;
   completed?: string;
   now?: number;
+  /** High-contrast style for selected/active station tabs. */
+  active?: boolean;
 }
 
 export default function StationTimer(props: StationTimerProps) {
@@ -80,7 +84,8 @@ export default function StationTimer(props: StationTimerProps) {
       data-testid="station-timer"
       data-level={level}
       data-frozen={terminal ? "true" : "false"}
-      className={`rounded-lg px-2 py-1 font-mono text-sm font-bold tabular-nums ${LEVEL_STYLES[level]}`}
+      data-active={props.active ? "true" : "false"}
+      className={`rounded-lg px-2 py-1 font-mono text-sm font-bold tabular-nums ${props.active ? ACTIVE_STYLE : LEVEL_STYLES[level]}`}
       aria-label={`Tiempo en estación ${formatElapsed(started, effectiveNow)}`}
     >
       {formatElapsed(started, effectiveNow)}

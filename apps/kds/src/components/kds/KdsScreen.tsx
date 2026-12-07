@@ -295,7 +295,7 @@ export default function KdsScreen({
                 )}
                 {station.name}
                 {stationStartTime(station) && (
-                  <StationTimer startedAt={stationStartTime(station)} />
+                  <StationTimer startedAt={stationStartTime(station)} active={active} />
                 )}
                 {count > 0 && (
                   <Badge
