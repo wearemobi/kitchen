@@ -34,8 +34,14 @@ export { Badge, badgeVariants } from "./ui/Badge";
 export type { BadgeProps } from "./ui/Badge";
 export { Card, CardHeader, CardContent, CardFooter } from "./ui/Card";
 export { Input } from "./ui/Input";
+export { Separator } from "./ui/Separator";
+export type { SeparatorProps } from "./ui/Separator";
 export { SatelliteHeader } from "./ui/SatelliteHeader";
-export type { SatelliteHeaderProps, SatelliteMetric } from "./ui/SatelliteHeader";
+export type {
+  SatelliteHeaderBusiness,
+  SatelliteHeaderProps,
+  SatelliteMetric,
+} from "./ui/SatelliteHeader";
 export {
   resolveSatelliteTheme,
   applySatelliteTheme,
