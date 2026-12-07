@@ -172,7 +172,10 @@ export default function KdsScreen({
       <SatelliteHeader
         title="MobiWare KDS"
         tenantId={resolveTenantId()}
-        icon={<ChefHat className="h-4 w-4" aria-hidden="true" />}
+        icon={<ChefHat className="size-4" aria-hidden="true" />}
+        businesses={businesses}
+        activeBusinessId={businessId}
+        onBusinessChange={handleBusinessChange}
         metrics={[
           {
             label: "Pendientes",
@@ -190,61 +193,53 @@ export default function KdsScreen({
           },
         ]}
         operatorName={operatorName}
-        controls={
+        viewOptions={
           <>
-            {businesses.length > 1 ? (
-              <select
-                aria-label="Negocio activo"
-                value={businessId}
-                onChange={(event) => handleBusinessChange(event.target.value)}
-                className="h-7 rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground"
-              >
-                {businesses.map((business) => (
-                  <option key={business.id} value={business.id}>
-                    {business.name}
-                  </option>
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Columnas del tablero
+              </span>
+              <div className="grid grid-cols-4 gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
+                {([2, 3, 4, 6] as ColumnCount[]).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setColumns(n)}
+                    aria-pressed={columns === n}
+                    className={cn(
+                      "rounded-md py-1 font-semibold transition-colors",
+                      columns === n
+                        ? "bg-accent-brand text-accent-brand-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    {n}
+                  </button>
                 ))}
-              </select>
-            ) : businesses.length === 1 ? (
-              <Badge variant="outline" className="text-[10px]">
-                {businesses[0]?.name}
-              </Badge>
-            ) : null}
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
-              {([2, 3, 4, 6] as ColumnCount[]).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setColumns(n)}
-                  aria-pressed={columns === n}
-                  className={cn(
-                    "rounded-md px-2 py-1 font-bold transition-colors",
-                    columns === n
-                      ? "bg-accent-brand text-accent-brand-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {n}
-                </button>
-              ))}
+              </div>
             </div>
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
-              {(["sm", "base", "lg"] as FontScale[]).map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => setFontScale(size)}
-                  aria-pressed={fontScale === size}
-                  className={cn(
-                    "rounded-md px-2 py-1 font-bold transition-colors",
-                    fontScale === size
-                      ? "bg-accent-brand text-accent-brand-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {size === "sm" ? "A-" : size === "lg" ? "A+" : "A"}
-                </button>
-              ))}
+            <div className="flex flex-col gap-1.5">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                Escala de texto
+              </span>
+              <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
+                {(["sm", "base", "lg"] as FontScale[]).map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => setFontScale(size)}
+                    aria-pressed={fontScale === size}
+                    className={cn(
+                      "rounded-md py-1 font-semibold transition-colors",
+                      fontScale === size
+                        ? "bg-accent-brand text-accent-brand-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                  >
+                    {size === "sm" ? "A-" : size === "lg" ? "A+" : "A"}
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         }

@@ -1,5 +1,5 @@
 import { ClipboardList, Search, UtensilsCrossed } from "lucide-react";
-import { Button, Badge, Input, SatelliteHeader, cn, type SatelliteTheme } from "@kitchen/common";
+import { Button, Input, SatelliteHeader, cn, type SatelliteTheme } from "@kitchen/common";
 import { resolveTenantId, type Business } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 
@@ -41,12 +41,16 @@ export default function Navbar({
 }: NavbarProps) {
   const operatorName = useAuthStore((s) => s.operatorName) || "Mesero";
   const logout = useAuthStore((s) => s.logout);
+  const hasViewOptions = Boolean(onColumnsChange || onFontScaleChange);
 
   return (
     <SatelliteHeader
       title="MobiWare Comanda"
       tenantId={resolveTenantId()}
-      icon={<UtensilsCrossed className="h-4 w-4" aria-hidden="true" />}
+      icon={<UtensilsCrossed className="size-4" aria-hidden="true" />}
+      businesses={businesses}
+      activeBusinessId={activeBusinessId}
+      onBusinessChange={onBusinessChange}
       metrics={[
         {
           label: "Mesa",
@@ -56,76 +60,71 @@ export default function Navbar({
           label: "Carrito",
           value: cartCount,
           valueClassName: cartCount > 0 ? "text-emerald-600 dark:text-emerald-400" : undefined,
+          className: "lg:hidden",
         },
       ]}
       operatorName={operatorName}
-      controls={
-        <>
-          {businesses.length > 1 ? (
-            <select
-              aria-label="Negocio activo"
-              value={activeBusinessId}
-              onChange={(event) => onBusinessChange(event.target.value)}
-              className="h-7 rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground"
-            >
-              {businesses.map((business) => (
-                <option key={business.id} value={business.id}>
-                  {business.name}
-                </option>
-              ))}
-            </select>
-          ) : businesses.length === 1 ? (
-            <Badge variant="outline" className="text-[10px]">
-              {businesses[0]?.name}
-            </Badge>
-          ) : null}
-          {onColumnsChange && (
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
-              {([2, 3, 4, 6] as ComandaColumnCount[]).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => onColumnsChange(n)}
-                  aria-pressed={columns === n}
-                  className={cn(
-                    "rounded-md px-2 py-1 font-bold transition-colors",
-                    columns === n
-                      ? "bg-accent-brand text-accent-brand-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          )}
-          {onFontScaleChange && (
-            <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
-              {(["sm", "base", "lg"] as ComandaFontScale[]).map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => onFontScaleChange(size)}
-                  aria-pressed={fontScale === size}
-                  className={cn(
-                    "rounded-md px-2 py-1 font-bold transition-colors",
-                    fontScale === size
-                      ? "bg-accent-brand text-accent-brand-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                  )}
-                >
-                  {size === "sm" ? "A-" : size === "lg" ? "A+" : "A"}
-                </button>
-              ))}
-            </div>
-          )}
-        </>
-      }
       actions={
-        <Button variant="outline" size="xs" onClick={onOpenOrders} className="h-7">
-          <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
+        <Button variant="outline" size="xs" onClick={onOpenOrders} className="h-7 gap-1.5">
+          <ClipboardList className="size-3.5" aria-hidden="true" />
           <span>Órdenes</span>
         </Button>
+      }
+      viewOptions={
+        hasViewOptions ? (
+          <>
+            {onColumnsChange && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Columnas del menú
+                </span>
+                <div className="grid grid-cols-4 gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
+                  {([2, 3, 4, 6] as ComandaColumnCount[]).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => onColumnsChange(n)}
+                      aria-pressed={columns === n}
+                      className={cn(
+                        "rounded-md py-1 font-semibold transition-colors",
+                        columns === n
+                          ? "bg-accent-brand text-accent-brand-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {onFontScaleChange && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[11px] font-medium text-muted-foreground">
+                  Escala de texto
+                </span>
+                <div className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
+                  {(["sm", "base", "lg"] as ComandaFontScale[]).map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => onFontScaleChange(size)}
+                      aria-pressed={fontScale === size}
+                      className={cn(
+                        "rounded-md py-1 font-semibold transition-colors",
+                        fontScale === size
+                          ? "bg-accent-brand text-accent-brand-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                      )}
+                    >
+                      {size === "sm" ? "A-" : size === "lg" ? "A+" : "A"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        ) : undefined
       }
       theme={theme}
       onToggleTheme={onToggleTheme}
@@ -133,7 +132,7 @@ export default function Navbar({
       bottomSlot={
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
