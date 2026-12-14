@@ -54,6 +54,28 @@ const boardWith = (ticketIds: string[]): BoardResponse =>
     stats: { pending_tickets: ticketIds.length, in_progress_tickets: 0, avg_prep_time_minutes: 12.5 },
   }) as unknown as BoardResponse;
 
+const boardWithStations = (
+  stations: { id: string; name: string; ticketIds: string[] }[],
+): BoardResponse =>
+  ({
+    stations: stations.map((station) => ({
+      id: station.id,
+      name: station.name,
+      icon: "",
+      view_type: "queue",
+      tickets: station.ticketIds.map((id) => ({
+        id,
+        order_number: `#${id}`,
+        channel: "DINE_IN",
+        status: "PENDING",
+        created_at: new Date().toISOString(),
+        items: [],
+        available_transitions: [],
+      })),
+    })),
+    stats: { pending_tickets: 0, in_progress_tickets: 0, avg_prep_time_minutes: 0 },
+  }) as unknown as BoardResponse;
+
 beforeEach(() => {
   cleanup();
   vi.mocked(fetchBoard).mockReset();
@@ -159,5 +181,84 @@ describe("KdsScreen", () => {
 
     expect(vi.mocked(fetchBoard).mock.calls.length).toBe(callsAfterLogout);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("resalta la estación destino sin cambiar la pestaña activa y limpia el resaltado al abrirla (SPEC-KSAT8)", async () => {
+    let board = boardWithStations([
+      { id: "st-1", name: "Parrilla", ticketIds: ["104"] },
+      { id: "st-2", name: "Bebidas", ticketIds: [] },
+    ]);
+    vi.mocked(fetchBoard).mockImplementation(async () => board);
+    render(<KdsScreen pollIntervalMs={40} />);
+
+    const parrilla = await screen.findByRole("button", { name: /Parrilla/ });
+    await waitFor(() => expect(parrilla).toHaveAttribute("aria-pressed", "true"));
+
+    board = boardWithStations([
+      { id: "st-1", name: "Parrilla", ticketIds: ["104"] },
+      { id: "st-2", name: "Bebidas", ticketIds: ["105"] },
+    ]);
+    const bebidas = screen.getByRole("button", { name: /Bebidas/ });
+    await waitFor(() => expect(bebidas).toHaveAttribute("data-has-new", "true"));
+    expect(parrilla).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(bebidas);
+    expect(bebidas).toHaveAttribute("aria-pressed", "true");
+    expect(bebidas).not.toHaveAttribute("data-has-new");
+  });
+
+  it("salta a la primera estación con ticket nuevo cuando la activa está vacía (SPEC-KSAT8)", async () => {
+    let board = boardWithStations([
+      { id: "st-1", name: "Parrilla", ticketIds: [] },
+      { id: "st-2", name: "Bebidas", ticketIds: [] },
+    ]);
+    vi.mocked(fetchBoard).mockImplementation(async () => board);
+    render(<KdsScreen pollIntervalMs={40} />);
+
+    const parrilla = await screen.findByRole("button", { name: /Parrilla/ });
+    await waitFor(() => expect(parrilla).toHaveAttribute("aria-pressed", "true"));
+
+    board = boardWithStations([
+      { id: "st-1", name: "Parrilla", ticketIds: [] },
+      { id: "st-2", name: "Bebidas", ticketIds: ["105"] },
+    ]);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Bebidas/ })).toHaveAttribute("aria-pressed", "true"),
+    );
+    expect(await screen.findByText("#105")).toBeInTheDocument();
+  });
+
+  it('conserva la pestaña "Todas" al llegar tickets nuevos (SPEC-KSAT8)', async () => {
+    let board = boardWithStations([
+      { id: "st-1", name: "Parrilla", ticketIds: [] },
+      { id: "st-2", name: "Bebidas", ticketIds: [] },
+    ]);
+    vi.mocked(fetchBoard).mockImplementation(async () => board);
+    render(<KdsScreen pollIntervalMs={40} />);
+
+    const all = await screen.findByRole("button", { name: /Todas/ });
+    fireEvent.click(all);
+    expect(all).toHaveAttribute("aria-pressed", "true");
+
+    board = boardWithStations([
+      { id: "st-1", name: "Parrilla", ticketIds: [] },
+      { id: "st-2", name: "Bebidas", ticketIds: ["105"] },
+    ]);
+    expect(await screen.findByText("#105")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Todas/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("la carga inicial no resalta ni cambia la estación por defecto (SPEC-KSAT8)", async () => {
+    vi.mocked(fetchBoard).mockResolvedValue(
+      boardWithStations([
+        { id: "st-1", name: "Parrilla", ticketIds: [] },
+        { id: "st-2", name: "Bebidas", ticketIds: ["104"] },
+      ]),
+    );
+    render(<KdsScreen />);
+
+    const parrilla = await screen.findByRole("button", { name: /Parrilla/ });
+    await waitFor(() => expect(parrilla).toHaveAttribute("aria-pressed", "true"));
+    expect(screen.getByRole("button", { name: /Bebidas/ })).not.toHaveAttribute("data-has-new");
   });
 });

@@ -63,6 +63,61 @@ export function detectNewTicketIds(previous: Set<string>, stations: { tickets?: 
   return fresh;
 }
 
+// SPEC-KSAT8 — selección de estación y resaltado de tabs al llegar tickets nuevos
+export function stationIdsWithTickets(
+  stations: { id?: string; tickets?: Ticket[] }[],
+  ticketIds: Iterable<string>,
+): string[] {
+  const wanted = new Set(ticketIds);
+  if (wanted.size === 0) return [];
+  const result: string[] = [];
+  for (const station of stations) {
+    if (!station.id) continue;
+    if ((station.tickets ?? []).some((t) => t.id && wanted.has(t.id))) {
+      result.push(station.id);
+    }
+  }
+  return result;
+}
+
+export function isStationActiveEmpty(station: { tickets?: Ticket[] } | undefined): boolean {
+  if (!station) return true;
+  return (station.tickets ?? []).every(
+    (t) => t.status === "COMPLETED" || t.status === "CANCELLED",
+  );
+}
+
+export function resolveBoardRefreshSelection(params: {
+  stations: { id?: string; tickets?: Ticket[] }[];
+  currentStationId: string;
+  freshTicketIds: Iterable<string>;
+  isFirstLoad: boolean;
+}): { nextActiveStationId: string; highlightStationIds: string[] } {
+  const { stations, currentStationId, freshTicketIds, isFirstLoad } = params;
+  const all = stations.length > 0 ? [...stations, { id: "__all__" }] : stations;
+  const currentExists = Boolean(currentStationId) && all.some((s) => s.id === currentStationId);
+  let nextActiveStationId = currentExists ? currentStationId : (stations[0]?.id ?? "");
+
+  if (isFirstLoad) {
+    return { nextActiveStationId, highlightStationIds: [] };
+  }
+
+  const freshStations = stationIdsWithTickets(stations, freshTicketIds);
+  if (freshStations.length === 0 || currentStationId === "__all__") {
+    return { nextActiveStationId, highlightStationIds: [] };
+  }
+
+  const currentStation = stations.find((s) => s.id === currentStationId);
+  if (isStationActiveEmpty(currentStation)) {
+    nextActiveStationId = freshStations[0];
+  }
+
+  return {
+    nextActiveStationId,
+    highlightStationIds: freshStations.filter((id) => id !== nextActiveStationId),
+  };
+}
+
 // SPEC-WKDS2 — timers por estación y proceso general
 export const STATION_AMBER_THRESHOLD_MINUTES = AMBER_THRESHOLD_MINUTES;
 export const STATION_RED_THRESHOLD_MINUTES = RED_THRESHOLD_MINUTES;

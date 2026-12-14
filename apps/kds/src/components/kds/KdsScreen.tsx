@@ -3,7 +3,7 @@ import { CheckCircle2, ChefHat, History, LayoutGrid } from "lucide-react";
 import { Badge, Button, SatelliteHeader, cn, type SatelliteTheme } from "@kitchen/common";
 import { fetchBoard, fetchBusinesses, fireTransition, resolveTenantId, storeBusinessId, storedBusinessId, urlBusinessId, type BoardResponse, type Business, type Station, type Ticket, type TicketTransition } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
-import { consolidateItems, detectNewTicketIds, stationStartTime } from "../../lib/board";
+import { consolidateItems, detectNewTicketIds, resolveBoardRefreshSelection, stationStartTime } from "../../lib/board";
 import { playNewTicketChime, playTransitionSound } from "../../lib/sounds";
 import TicketCard from "./TicketCard";
 import StationTimer from "./StationTimer";
@@ -44,6 +44,10 @@ export default function KdsScreen({
   const [activeStationId, setActiveStationId] = useState("");
   const [busyTicketId, setBusyTicketId] = useState("");
   const seenTicketIds = useRef<Set<string>>(new Set());
+  const hasLoadedBoard = useRef(false);
+  const activeStationIdRef = useRef(activeStationId);
+  activeStationIdRef.current = activeStationId;
+  const [highlightedStationIds, setHighlightedStationIds] = useState<Set<string>>(() => new Set());
   const [columns, setColumns] = useState<ColumnCount>(() => {
     const saved = Number(window.localStorage.getItem("ware-kds.columns"));
     return ([2, 3, 4, 6] as number[]).includes(saved) ? (saved as ColumnCount) : 3;
@@ -94,6 +98,8 @@ export default function KdsScreen({
     try {
       const next = await fetchBoard(businessId);
       const stations = next.stations ?? [];
+      const isFirstLoad = !hasLoadedBoard.current;
+      hasLoadedBoard.current = true;
       const fresh = detectNewTicketIds(seenTicketIds.current, stations);
       for (const station of stations) {
         for (const ticket of station.tickets ?? []) {
@@ -104,11 +110,18 @@ export default function KdsScreen({
         playNewTicketChime();
       }
       setBoard(next);
-      setActiveStationId((current) => {
-        const all = stations.length > 0 ? [...stations, { id: "__all__" }] : stations;
-        if (current && all.some((s) => s.id === current)) return current;
-        return stations[0]?.id ?? "";
+
+      // SPEC-KSAT8: no interrumpir una estación ocupada; solo saltar si está vacía.
+      const { nextActiveStationId, highlightStationIds } = resolveBoardRefreshSelection({
+        stations,
+        currentStationId: activeStationIdRef.current,
+        freshTicketIds: fresh,
+        isFirstLoad,
       });
+      setActiveStationId(nextActiveStationId);
+      if (highlightStationIds.length > 0) {
+        setHighlightedStationIds((prev) => new Set([...prev, ...highlightStationIds]));
+      }
       setError("");
     } catch (err) {
       // The 401 interceptor already logged the operator out; surfacing
@@ -152,6 +165,17 @@ export default function KdsScreen({
     : tickets.filter((t) => t.status !== "COMPLETED" && t.status !== "CANCELLED");
 
   const consolidated = useMemo(() => consolidateItems(tickets), [tickets]);
+
+  function handleStationSelect(stationId: string) {
+    setActiveStationId(stationId);
+    setHighlightedStationIds((prev) => {
+      if (stationId === "__all__") return new Set();
+      if (!prev.has(stationId)) return prev;
+      const next = new Set(prev);
+      next.delete(stationId);
+      return next;
+    });
+  }
 
   async function handleTransition(ticket: Ticket, transition: TicketTransition) {
     if (!ticket.id || !transition.action_key) return;
@@ -270,17 +294,20 @@ export default function KdsScreen({
           {navStations.map((station) => {
             const count = (station.tickets ?? []).filter((t) => t.status === "PENDING").length;
             const active = station.id === activeStationId;
+            const hasNew = !active && highlightedStationIds.has(station.id ?? "");
             return (
               <button
                 key={station.id}
                 type="button"
-                onClick={() => setActiveStationId(station.id ?? "")}
+                onClick={() => handleStationSelect(station.id ?? "")}
                 aria-pressed={active}
+                data-has-new={hasNew ? "true" : undefined}
                 className={cn(
                   "flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors",
                   active
                     ? "bg-accent-brand text-accent-brand-foreground shadow-xs"
                     : "border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
+                  hasNew && "animate-pulse border-amber-400 bg-amber-500/15 text-amber-200 ring-2 ring-amber-400/60",
                 )}
               >
                 {station.id === "__all__" ? (

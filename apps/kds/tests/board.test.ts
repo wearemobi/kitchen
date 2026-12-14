@@ -4,10 +4,13 @@ import {
   detectNewTicketIds,
   formatElapsed,
   isActiveTicket,
+  isStationActiveEmpty,
   oldestActiveStationStart,
   processElapsedMinutes,
   processTimerLevel,
+  resolveBoardRefreshSelection,
   stationElapsedMinutes,
+  stationIdsWithTickets,
   stationTimerLevel,
   minutesElapsed,
   timerLevel,
@@ -136,5 +139,125 @@ describe("SPEC-WKDS2 timers", () => {
       ticket({ id: "active-older", status: "PENDING", created_at: iso(12), started_at: iso(12) } as never),
     ];
     expect(oldestActiveStationStart(tickets)).toBe(iso(12));
+  });
+});
+
+describe("SPEC-KSAT8 stationIdsWithTickets", () => {
+  it("devuelve las estaciones (en orden) que contienen tickets nuevos", () => {
+    const stations = [
+      { id: "st-1", tickets: [ticket({ id: "a" })] },
+      { id: "st-2", tickets: [ticket({ id: "b" }), ticket({ id: "c" })] },
+      { id: "st-3", tickets: [] },
+    ];
+    expect(stationIdsWithTickets(stations, ["c", "a"])).toEqual(["st-1", "st-2"]);
+  });
+
+  it("sin tickets nuevos devuelve []", () => {
+    expect(stationIdsWithTickets([{ id: "st-1", tickets: [ticket({ id: "a" })] }], [])).toEqual([]);
+  });
+
+  it("ignora estaciones sin id y no duplica estaciones", () => {
+    const stations = [
+      { tickets: [ticket({ id: "a" })] },
+      { id: "st-2", tickets: [ticket({ id: "a" }), ticket({ id: "b" })] },
+    ];
+    expect(stationIdsWithTickets(stations, ["a", "b"])).toEqual(["st-2"]);
+  });
+});
+
+describe("SPEC-KSAT8 isStationActiveEmpty", () => {
+  it("sin estación o sin tickets está vacía", () => {
+    expect(isStationActiveEmpty(undefined)).toBe(true);
+    expect(isStationActiveEmpty({})).toBe(true);
+    expect(isStationActiveEmpty({ tickets: [] })).toBe(true);
+  });
+
+  it("solo tickets COMPLETED/CANCELLED cuentan como vacía", () => {
+    expect(
+      isStationActiveEmpty({
+        tickets: [ticket({ id: "a", status: "COMPLETED" }), ticket({ id: "b", status: "CANCELLED" })],
+      }),
+    ).toBe(true);
+    expect(isStationActiveEmpty({ tickets: [ticket({ id: "c", status: "PENDING" })] })).toBe(false);
+    expect(isStationActiveEmpty({ tickets: [ticket({ id: "d", status: "IN_PROGRESS" })] })).toBe(false);
+  });
+});
+
+describe("SPEC-KSAT8 resolveBoardRefreshSelection", () => {
+  const occupiedStations = [
+    { id: "st-1", tickets: [ticket({ id: "a", status: "IN_PROGRESS" })] },
+    { id: "st-2", tickets: [ticket({ id: "x" })] },
+    { id: "st-3", tickets: [ticket({ id: "y" })] },
+  ];
+
+  it("carga inicial: mantiene stations[0] sin resaltados", () => {
+    expect(
+      resolveBoardRefreshSelection({
+        stations: occupiedStations,
+        currentStationId: "",
+        freshTicketIds: ["x", "y"],
+        isFirstLoad: true,
+      }),
+    ).toEqual({ nextActiveStationId: "st-1", highlightStationIds: [] });
+  });
+
+  it("estación ocupada: conserva el foco y resalta las estaciones destino", () => {
+    expect(
+      resolveBoardRefreshSelection({
+        stations: occupiedStations,
+        currentStationId: "st-1",
+        freshTicketIds: ["x", "y"],
+        isFirstLoad: false,
+      }),
+    ).toEqual({ nextActiveStationId: "st-1", highlightStationIds: ["st-2", "st-3"] });
+  });
+
+  it("estación vacía: salta a la primera estación con ticket nuevo y resalta el resto", () => {
+    const stations = [
+      { id: "st-1", tickets: [] as Ticket[] },
+      { id: "st-2", tickets: [ticket({ id: "x" })] },
+      { id: "st-3", tickets: [ticket({ id: "y" })] },
+    ];
+    expect(
+      resolveBoardRefreshSelection({
+        stations,
+        currentStationId: "st-1",
+        freshTicketIds: ["x", "y"],
+        isFirstLoad: false,
+      }),
+    ).toEqual({ nextActiveStationId: "st-2", highlightStationIds: ["st-3"] });
+  });
+
+  it('"Todas" se conserva y no resalta', () => {
+    expect(
+      resolveBoardRefreshSelection({
+        stations: occupiedStations,
+        currentStationId: "__all__",
+        freshTicketIds: ["x"],
+        isFirstLoad: false,
+      }),
+    ).toEqual({ nextActiveStationId: "__all__", highlightStationIds: [] });
+  });
+
+  it("sin tickets nuevos no cambia la selección manual", () => {
+    expect(
+      resolveBoardRefreshSelection({
+        stations: occupiedStations,
+        currentStationId: "st-3",
+        freshTicketIds: [],
+        isFirstLoad: false,
+      }),
+    ).toEqual({ nextActiveStationId: "st-3", highlightStationIds: [] });
+  });
+
+  it("si la estación actual ya no existe cae a stations[0]", () => {
+    expect(
+      resolveBoardRefreshSelection({
+        stations: occupiedStations,
+        currentStationId: "gone",
+        freshTicketIds: [],
+        isFirstLoad: false,
+      }),
+    ).toEqual({ nextActiveStationId: "st-1", highlightStationIds: [] });
   });
 });
