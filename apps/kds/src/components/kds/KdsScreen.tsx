@@ -307,7 +307,7 @@ export default function KdsScreen({
                   active
                     ? "bg-accent-brand text-accent-brand-foreground shadow-xs"
                     : "border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
-                  hasNew && "animate-pulse border-amber-400 bg-amber-500/15 text-amber-200 ring-2 ring-amber-400/60",
+                  hasNew && "animate-pulse border-amber-500 bg-amber-500/15 text-amber-700 ring-2 ring-amber-400/60 dark:border-amber-400 dark:text-amber-200",
                 )}
               >
                 {station.id === "__all__" ? (
