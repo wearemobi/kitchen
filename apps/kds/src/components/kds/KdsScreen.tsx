@@ -348,7 +348,14 @@ export default function KdsScreen({
         style={{ zoom: FONT_ZOOM[fontScale] }}
       >
         {board === null && !error && <p className="animate-pulse text-sm text-muted-foreground">Cargando tablero…</p>}
-        {board !== null && visibleTickets.length === 0 && (
+        {board !== null && !error && stations.length === 0 && (
+          <div role="status" className="col-span-full flex flex-col items-center justify-center gap-2 py-16 text-center text-sm text-muted-foreground">
+            <ChefHat className="h-8 w-8 text-accent-brand/70" aria-hidden="true" />
+            <p className="text-base font-semibold text-foreground">Sin estaciones asignadas</p>
+            <p>Contacta a un administrador para que te asigne al menos una estación.</p>
+          </div>
+        )}
+        {board !== null && stations.length > 0 && visibleTickets.length === 0 && (
           <div className="col-span-full flex flex-col items-center justify-center gap-2 py-16 text-center text-sm text-muted-foreground">
             <CheckCircle2 className="h-8 w-8 text-accent-brand/70" aria-hidden="true" />
             <p>Sin comandas en esta estación</p>

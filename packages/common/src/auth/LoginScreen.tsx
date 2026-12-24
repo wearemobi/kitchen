@@ -6,12 +6,14 @@ import { initials } from "../utils/initials";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
 import { PinModal } from "./PinModal";
+import { hasAllowedRole } from "./roles";
 
 export interface LoginScreenProps {
   title: string;
   subtitle: string;
   tenantId: string;
   operatorsAriaLabel?: string;
+  allowedRoles?: string[];
   accentColor?: "amber" | "emerald";
   fetchCashiers: () => Promise<Cashier[]>;
   loginWithPin: (username: string, pin: string) => Promise<PinLoginResponse>;
@@ -23,6 +25,7 @@ export function LoginScreen({
   subtitle,
   tenantId,
   operatorsAriaLabel = "Operadores",
+  allowedRoles,
   accentColor = "amber",
   fetchCashiers,
   loginWithPin,
@@ -45,6 +48,13 @@ export function LoginScreen({
       cancelled = true;
     };
   }, [fetchCashiers]);
+
+  const visibleCashiers =
+    cashiers === null
+      ? null
+      : allowedRoles && allowedRoles.length > 0
+        ? cashiers.filter((cashier) => hasAllowedRole(cashier.roles, allowedRoles))
+        : cashiers;
 
   const buttonActiveBorder =
     accentColor === "emerald" ? "active:border-emerald-500" : "active:border-amber-500";
@@ -71,21 +81,21 @@ export function LoginScreen({
         </p>
       )}
 
-      {!loadError && cashiers === null && (
+      {!loadError && visibleCashiers === null && (
         <p className="animate-pulse text-sm text-muted-foreground">Cargando operadores…</p>
       )}
 
-      {cashiers !== null && cashiers.length === 0 && (
+      {visibleCashiers !== null && visibleCashiers.length === 0 && (
         <p className="text-sm text-muted-foreground">No hay operadores activos para este tenant.</p>
       )}
 
-      {cashiers !== null && cashiers.length > 0 && (
+      {visibleCashiers !== null && visibleCashiers.length > 0 && (
         <Card className="w-full max-w-md overflow-hidden p-0">
           <ul
             className="divide-y divide-border"
             aria-label={operatorsAriaLabel}
           >
-            {cashiers.map((cashier) => {
+            {visibleCashiers.map((cashier) => {
               const displayName = cashier.display_name ?? cashier.username ?? "";
               const roles = cashier.roles ?? [];
               return (
@@ -131,6 +141,7 @@ export function LoginScreen({
         <PinModal
           cashier={selected}
           tenantId={tenantId}
+          allowedRoles={allowedRoles}
           accentColor={accentColor}
           onClose={() => setSelected(null)}
           onLoginSuccess={onLoginSuccess}

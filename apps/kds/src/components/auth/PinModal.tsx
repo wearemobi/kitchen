@@ -1,6 +1,7 @@
 import { PinModal, type PinModalProps } from "@kitchen/common";
 import { loginWithPin, resolveTenantId } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
+import { KDS_ALLOWED_ROLES } from "../../lib/satelliteRoles";
 
 export { PIN_LENGTH } from "@kitchen/common";
 
@@ -13,6 +14,7 @@ export default function KdsPinModal(
       {...props}
       tenantId={resolveTenantId()}
       accentColor="amber"
+      allowedRoles={props.allowedRoles ?? [...KDS_ALLOWED_ROLES]}
       loginWithPin={loginWithPin}
       onLoginSuccess={login}
     />

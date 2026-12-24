@@ -45,4 +45,17 @@ describe("LoginScreen", () => {
     render(<LoginScreen />);
     expect(await screen.findByText(/No hay operadores activos/)).toBeInTheDocument();
   });
+  it("oculta operadores sin rol compatible con KDS y muestra los permitidos", async () => {
+    // Regression: kitchen#27
+    vi.mocked(fetchCashiers).mockResolvedValue([
+      { id: "op-1", username: "cocinero01", display_name: "Carlos Cocinero", roles: ["KITCHEN"] },
+      { id: "op-2", username: "mesero01", display_name: "Mario Mesero", roles: ["COMANDERO"] },
+      { id: "op-3", username: "admin01", display_name: "Admin General", roles: ["ADMIN"] },
+    ] as never);
+    render(<LoginScreen />);
+
+    expect(await screen.findByText("Carlos Cocinero")).toBeInTheDocument();
+    expect(screen.getByText("Admin General")).toBeInTheDocument();
+    expect(screen.queryByText("Mario Mesero")).toBeNull();
+  });
 });
