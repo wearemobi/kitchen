@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { Cashier, PinLoginResponse } from "../api/client";
 import type { OperatorSession } from "./createAuthStore";
 import { playKeypadClick } from "../audio/sounds";
+import { hasAllowedRole } from "./roles";
 
 export const PIN_LENGTH = 6;
 
@@ -13,6 +14,7 @@ export interface PinModalProps {
   onClose: () => void;
   onLoginSuccess: (session: OperatorSession) => void;
   loginWithPin: (username: string, pin: string) => Promise<PinLoginResponse>;
+  allowedRoles?: string[];
   accentColor?: "amber" | "emerald";
 }
 
@@ -22,6 +24,7 @@ export function PinModal({
   onClose,
   onLoginSuccess,
   loginWithPin,
+  allowedRoles,
   accentColor = "amber",
 }: PinModalProps) {
   const [pin, setPin] = useState("");
@@ -51,6 +54,13 @@ export function PinModal({
     setError("");
     try {
       const session = await loginWithPin(cashier.username ?? "", pin);
+      if (!hasAllowedRole(session.roles, allowedRoles)) {
+        setError("Tu usuario no tiene permisos para acceder a esta aplicación.");
+        setPin("");
+        setShake(true);
+        window.setTimeout(() => setShake(false), 400);
+        return;
+      }
       onLoginSuccess({
         token: session.token ?? "",
         tenantId: session.tenant_id ?? tenantId,

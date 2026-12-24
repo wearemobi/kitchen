@@ -82,4 +82,25 @@ describe("PinModal", () => {
     fireEvent.click(screen.getByRole("button", { name: "Borrar" }));
     expect(screen.getByRole("button", { name: "Entrar" })).toBeDisabled();
   });
+  it("rechaza un operador COMANDERO aunque el PIN sea valido", async () => {
+    // Regression: kitchen#27
+    vi.mocked(loginWithPin).mockResolvedValue({ ...okSession, roles: ["COMANDERO"] });
+    const onClose = vi.fn();
+    render(
+      <PinModal
+        cashier={{ ...cashier, roles: ["COMANDERO"] } as Cashier}
+        allowedRoles={["KDS", "KITCHEN", "ADMIN", "MANAGER"]}
+        onClose={onClose}
+      />,
+    );
+
+    typePin();
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Tu usuario no tiene permisos para acceder a esta aplicación.",
+    );
+    expect(useAuthStore.getState().token).toBe("");
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

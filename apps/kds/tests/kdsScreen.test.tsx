@@ -261,4 +261,13 @@ describe("KdsScreen", () => {
     await waitFor(() => expect(parrilla).toHaveAttribute("aria-pressed", "true"));
     expect(screen.getByRole("button", { name: /Bebidas/ })).not.toHaveAttribute("data-has-new");
   });
+
+  it("muestra 'Sin estaciones asignadas' cuando el backend devuelve stations vacío (kitchen#27)", async () => {
+    // Regression: kitchen#27
+    vi.mocked(fetchBoard).mockResolvedValue(boardWithStations([]));
+    render(<KdsScreen />);
+
+    expect(await screen.findByText("Sin estaciones asignadas")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Estaciones de cocina" })).not.toBeInTheDocument();
+  });
 });

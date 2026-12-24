@@ -1,13 +1,24 @@
-import { useSatelliteTheme } from "@kitchen/common";
+import { useEffect } from "react";
+import { hasAllowedRole, useSatelliteTheme } from "@kitchen/common";
 import { useAuthStore } from "./store/auth";
+import { KDS_ALLOWED_ROLES } from "./lib/satelliteRoles";
 import LoginScreen from "./components/auth/LoginScreen";
 import KdsScreen from "./components/kds/KdsScreen";
 
 export default function App() {
   const token = useAuthStore((s) => s.token);
+  const roles = useAuthStore((s) => s.roles);
+  const logout = useAuthStore((s) => s.logout);
+  const hasValidSession = Boolean(token) && hasAllowedRole(roles, KDS_ALLOWED_ROLES);
+
+  useEffect(() => {
+    if (token && !hasValidSession) {
+      logout();
+    }
+  }, [token, hasValidSession, logout]);
   const { theme, toggleTheme } = useSatelliteTheme("ware-kds.theme");
 
-  if (!token) {
+  if (!hasValidSession) {
     return <LoginScreen />;
   }
   return <KdsScreen theme={theme} onToggleTheme={toggleTheme} />;
