@@ -161,6 +161,7 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
         request_id: crypto.randomUUID(),
         order_type: channel === "DINE_IN" ? "DINE_IN" : channel === "TAKEAWAY" ? "TAKEAWAY" : "DELIVERY",
         source_channel: "POS",
+        app_id: "ware-kitchen",
         notes: `Mesa: ${table}. ${globalNotes}`.trim(),
         items: items.map((i) => ({
           sku: i.sku,

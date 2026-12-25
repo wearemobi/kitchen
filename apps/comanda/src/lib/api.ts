@@ -245,6 +245,7 @@ export async function createOrder(payload: {
   request_id: string;
   order_type: "DINE_IN" | "TAKEAWAY" | "DELIVERY" | "ECOMMERCE" | "CALL_CENTER";
   source_channel: "POS" | "WEB" | "KIOSK" | "PHONE" | "API";
+  app_id?: string;
   notes?: string;
   items: { sku: string; name: string; quantity: number; unit_price: number; notes?: string }[];
 }): Promise<Order> {
