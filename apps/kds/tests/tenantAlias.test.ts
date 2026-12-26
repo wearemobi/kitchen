@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { resolveTenantId } from "@kitchen/common";
+import { resolveTenantId } from "../src/lib/api";
 
 describe("resolveTenantId — alias ?tenant_id (kitchen#14)", () => {
   afterEach(() => {

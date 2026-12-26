@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Badge, Button } from "@kitchen/common";
+import { Badge, Button } from "@wearemobi/ui";
 import { listOpenOrders } from "../../lib/api";
 import OrderPaymentDialog from "./OrderPaymentDialog";
 

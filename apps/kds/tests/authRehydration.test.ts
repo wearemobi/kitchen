@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { createAuthStore } from "@kitchen/common";
+import { createAuthStore } from "@wearemobi/satellite";
 
 function seedSession(storageKey: string, expiresAtUnix: number) {
   localStorage.setItem(

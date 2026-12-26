@@ -14,38 +14,42 @@ async function freshSounds() {
   return await import("../src/lib/sounds");
 }
 
-function installFakeAudio() {
-  const created: FakeNode[] = [];
-  const ctx = {
-    state: "running",
-    currentTime: 0,
-    destination: {} as FakeNode,
-    resume: vi.fn(),
-    createOscillator: vi.fn(() => {
-      const node: FakeNode = {
-        type: "sine",
-        frequency: { value: 0 },
-        gain: {
-          value: 1,
-          setValueAtTime: vi.fn(),
-          exponentialRampToValueAtTime: vi.fn(),
-        },
-        connect: vi.fn((dest: FakeNode) => dest),
-        start: vi.fn(),
-        stop: vi.fn(),
-      };
-      created.push(node);
-      return node;
-    }),
-    createGain: vi.fn(() => ({
-      connect: vi.fn((dest: FakeNode) => dest),
+const created: FakeNode[] = [];
+const ctx = {
+  state: "running",
+  currentTime: 0,
+  destination: {} as FakeNode,
+  resume: vi.fn(),
+  createOscillator: vi.fn(() => {
+    const node: FakeNode = {
+      type: "sine",
+      frequency: { value: 0 },
       gain: {
         value: 1,
         setValueAtTime: vi.fn(),
         exponentialRampToValueAtTime: vi.fn(),
       },
-    })),
-  };
+      connect: vi.fn((dest: FakeNode) => dest),
+      start: vi.fn(),
+      stop: vi.fn(),
+    };
+    created.push(node);
+    return node;
+  }),
+  createGain: vi.fn(() => ({
+    connect: vi.fn((dest: FakeNode) => dest),
+    gain: {
+      value: 1,
+      setValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+    },
+  })),
+};
+
+function installFakeAudio() {
+  created.length = 0;
+  ctx.state = "running";
+  ctx.resume.mockClear();
   vi.stubGlobal("AudioContext", vi.fn(function () { return ctx; }));
   return { ctx, created };
 }

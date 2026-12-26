@@ -1,18 +1,82 @@
-import {
-  createApiClient,
-  fetchCashiers as commonFetchCashiers,
-  loginWithPin as commonLoginWithPin,
-  resolveTenantId as commonResolveTenantId,
-  type Cashier,
-  type PinLoginResponse,
-  type paths,
-} from "@kitchen/common";
+import { createMobiApiClient, type paths } from "@wearemobi/api";
+import type { Cashier, PinLoginResponse } from "@wearemobi/satellite";
 import { useAuthStore } from "../store/auth";
 
 export const TENANT_STORAGE_KEY = "ware-kds.tenant";
+const DEFAULT_TENANT_ID = "tenant_demo_sv";
+const LOGIN_PIN_PATH = "/v1/auth/login-pin";
 
-export function resolveTenantId(): string {
-  return commonResolveTenantId(TENANT_STORAGE_KEY);
+/** True when the request targets the PIN login endpoint itself. */
+function isPinLoginRequest(url: string): boolean {
+  try {
+    return new URL(url).pathname === LOGIN_PIN_PATH;
+  } catch {
+    return url.split("?")[0].endsWith(LOGIN_PIN_PATH);
+  }
+}
+
+/** Resolves the active tenant from `?t`/`?tenant`/`?tenant_id`, storage, or default. */
+export function resolveTenantId(storageKey = TENANT_STORAGE_KEY): string {
+  if (typeof window === "undefined") {
+    return DEFAULT_TENANT_ID;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get("t") ?? params.get("tenant") ?? params.get("tenant_id");
+  if (fromQuery && fromQuery.trim() !== "") {
+    const clean = fromQuery.trim();
+    window.localStorage.setItem(storageKey, clean);
+    return clean;
+  }
+  const fromStorage = window.localStorage.getItem(storageKey);
+  if (fromStorage && fromStorage.trim() !== "") {
+    return fromStorage.trim();
+  }
+  return DEFAULT_TENANT_ID;
+}
+
+export function createApiClient(options: {
+  resolveTenantId: () => string;
+  getToken: () => string | null;
+  onUnauthorized?: () => void;
+  baseUrl?: string;
+}) {
+  const envBaseUrl = (
+    import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }
+  ).env?.VITE_API_BASE_URL;
+
+  const baseUrl = options.baseUrl ?? envBaseUrl ?? "https://api.mobiware.app";
+
+  const client = createMobiApiClient({
+    baseUrl,
+    getToken: options.getToken,
+    getTenantId: options.resolveTenantId,
+  });
+
+  let lastRejectedToken: string | null = null;
+
+  client.use({
+    onResponse({ request, response }) {
+      if (response.status !== 401) {
+        return response;
+      }
+      // A rejected PIN must surface as "PIN incorrecto", not as a session
+      // expiry: the login screen intentionally holds no token.
+      if (isPinLoginRequest(request.url)) {
+        return response;
+      }
+      const token = options.getToken();
+      if (!token || token === lastRejectedToken) {
+        return response;
+      }
+      // Several requests may be in flight when the session dies; notify once
+      // per token so polling cannot trigger repeated logout cascades.
+      lastRejectedToken = token;
+      options.onUnauthorized?.();
+      return response;
+    },
+  });
+
+  return client;
 }
 
 export interface Business {
@@ -116,11 +180,28 @@ export type TicketItem = NonNullable<Ticket["items"]>[number];
 export type TicketTransition = NonNullable<Ticket["available_transitions"]>[number];
 
 export async function fetchCashiers(): Promise<Cashier[]> {
-  return commonFetchCashiers(api, resolveTenantId());
+  const { data, error } = await api.GET("/v1/auth/cashiers", {
+    params: { header: { "X-Tenant-Id": resolveTenantId() } },
+  });
+  if (error || !data) {
+    throw new Error("No fue posible cargar los operadores de este tenant.");
+  }
+  return data.cashiers ?? [];
 }
 
 export async function loginWithPin(username: string, pin: string): Promise<PinLoginResponse> {
-  return commonLoginWithPin(api, resolveTenantId(), username, pin);
+  const { data, error, response } = await api.POST("/v1/auth/login-pin", {
+    params: { header: { "X-Tenant-Id": resolveTenantId() } },
+    body: { username, pin },
+  });
+  if (error || !data) {
+    const detail =
+      response.status === 401
+        ? "PIN incorrecto para este operador."
+        : "No fue posible iniciar sesión.";
+    throw new Error(detail);
+  }
+  return data;
 }
 
 export async function fetchBoard(businessId?: string | null): Promise<BoardResponse> {

@@ -3,4 +3,4 @@ export {
   playNewTicketChime,
   playTransitionSound,
   playKeypadClick,
-} from "@kitchen/common";
+} from "@wearemobi/satellite";

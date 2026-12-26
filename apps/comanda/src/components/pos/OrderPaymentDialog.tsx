@@ -7,7 +7,7 @@ import {
   type PaymentSubmission,
   type ReceiptSummary,
 } from "@wearemobi/pay";
-import type { paths } from "@kitchen/common";
+import type { paths } from "@wearemobi/api";
 import { API_BASE_URL, api, resolveTenantId } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 import type { OpenOrder } from "./OpenOrdersDialog";
@@ -70,6 +70,8 @@ async function checkoutOrder(
     },
     body: {
       document_type: submission.documentType,
+      pricing_mode: "NET",
+      payment_condition: "CASH",
       payments: submission.payments.map((payment) => ({
         payment_method: (payment.method === "CARD"
           ? "CREDIT_CARD"

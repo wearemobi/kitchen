@@ -18,13 +18,6 @@ kitchen/
 ├── tsconfig.base.json             # Configuración base de TypeScript
 ├── .github/workflows/ci.yml       # CI unificado (Lint, Vitest, Vite build)
 │
-├── packages/
-│   └── common/                    # @kitchen/common (código compartido)
-│       ├── src/auth/              # LoginScreen, PinModal, createAuthStore
-│       ├── src/api/               # Cliente openapi-fetch, tenant resolution, schema.d.ts
-│       ├── src/audio/             # Web Audio API (chimes, clicks, feedback)
-│       └── src/utils/             # formatMoney, initials
-│
 └── apps/
     ├── kds/                       # @kitchen/kds -> https://kds.mobiware.app
     │   ├── src/components/kds/    # KdsScreen, TicketCard, OrderTimer, ConsolidatedBar
@@ -43,7 +36,7 @@ kitchen/
 | :--- | :--- | :--- | :--- |
 | **KDS** | `@kitchen/kds` | [https://kds.mobiware.app](https://kds.mobiware.app) | Pantalla táctil interactiva para estaciones de cocina (SPEC-WKDS1). |
 | **Comanda** | `@kitchen/comanda` | [https://comanda.mobiware.app](https://comanda.mobiware.app) | Comandero móvil táctil para meseros y sala (SPEC-WCMD1). |
-| **Common** | `@kitchen/common` | *(In-repo)* | Núcleo compartido de sesión PIN, cliente OpenAPI y Web Audio. |
+| **SDK Compartido** | `@wearemobi/ui` · `@wearemobi/satellite` · `@wearemobi/api` | *(GitHub Packages)* | Design system, sesión PIN/Web Audio y cliente OpenAPI tipado (SPEC-WKDS2). |
 
 ---
 
@@ -71,9 +64,6 @@ pnpm build
 pnpm deploy:kds     # Despliega kds.mobiware.app
 pnpm deploy:comanda # Despliega comanda.mobiware.app
 pnpm deploy:all     # Despliega ambas aplicaciones
-
-# Regenerar tipos OpenAPI desde wared
-pnpm api:gen
 ```
 
 ---

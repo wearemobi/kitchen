@@ -8,7 +8,7 @@ Implementa [`SPEC-WKDS1`](https://github.com/wearemobi/wiki/blob/main/productos/
 
 ## Características
 
-- **Login táctil por PIN** (6 dígitos, keypad propio sin teclado del SO) sobre
+- **Login táctil por PIN** (4 a 6 dígitos, keypad propio sin teclado del SO) sobre
   `GET /v1/auth/cashiers` + `POST /v1/auth/login-pin` (SST token por tenant).
 - **Board en tiempo real** (polling de `GET /v1/kitchen/board`): tickets por estación con
   ítems, cantidades, notas de platillo, contexto de orden (número, canal, mesa, cliente).
@@ -27,7 +27,6 @@ pnpm dev          # http://localhost:5175/?t=<tenant_id>
 pnpm test         # Vitest + Testing Library
 pnpm run lint     # tsc -b (typecheck)
 pnpm run build    # producción
-pnpm run api:gen  # regenerar tipos desde ../wared/api/openapi.yaml
 ```
 
 El tenant se define por query string `?t=<tenant_id>` (se persiste en `localStorage`) o,
