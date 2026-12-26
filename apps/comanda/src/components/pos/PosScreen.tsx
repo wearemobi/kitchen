@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { ShoppingBag } from "lucide-react";
-import { Button, type SatelliteTheme } from "@kitchen/common";
+import { Button, type ThemeMode } from "@wearemobi/ui";
 import {
   fetchBusinesses,
   fetchKitchenMenuItems,
@@ -23,7 +23,7 @@ import Cart from "./Cart";
 import OpenOrdersDialog from "./OpenOrdersDialog";
 
 interface PosScreenProps {
-  theme?: SatelliteTheme;
+  theme?: ThemeMode;
   onToggleTheme?: () => void;
 }
 

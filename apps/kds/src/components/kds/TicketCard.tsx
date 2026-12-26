@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FileText } from "lucide-react";
-import { Badge } from "@kitchen/common";
+import { Badge } from "@wearemobi/ui";
 import type { Ticket, TicketTransition } from "../../lib/api";
 import ProcessTimer from "./ProcessTimer";
 import StationTimer from "./StationTimer";

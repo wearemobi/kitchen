@@ -1,9 +1,9 @@
-import { PinModal, type PinModalProps } from "@kitchen/common";
+import { PinModal, type PinModalProps } from "@wearemobi/satellite";
 import { loginWithPin, resolveTenantId } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 import { KDS_ALLOWED_ROLES } from "../../lib/satelliteRoles";
 
-export { PIN_LENGTH } from "@kitchen/common";
+export { PIN_MAX_LENGTH as PIN_LENGTH } from "@wearemobi/satellite";
 
 export default function KdsPinModal(
   props: Omit<PinModalProps, "tenantId" | "onLoginSuccess" | "loginWithPin" | "accentColor">,

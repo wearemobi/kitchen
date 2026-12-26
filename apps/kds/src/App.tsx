@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { hasAllowedRole, useSatelliteTheme } from "@kitchen/common";
+import { hasAllowedRole } from "@wearemobi/satellite";
+import { useTheme } from "@wearemobi/ui";
 import { useAuthStore } from "./store/auth";
 import { KDS_ALLOWED_ROLES } from "./lib/satelliteRoles";
 import LoginScreen from "./components/auth/LoginScreen";
@@ -16,7 +17,7 @@ export default function App() {
       logout();
     }
   }, [token, hasValidSession, logout]);
-  const { theme, toggleTheme } = useSatelliteTheme("ware-kds.theme");
+  const { theme, toggleTheme } = useTheme("ware-kds.theme");
 
   if (!hasValidSession) {
     return <LoginScreen />;

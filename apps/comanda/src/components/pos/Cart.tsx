@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge } from "@kitchen/common";
+import { Badge } from "@wearemobi/ui";
 import { X } from "lucide-react";
 import { useCartStore } from "../../store/cart.store";
 import { playRemove } from "../../lib/sounds";

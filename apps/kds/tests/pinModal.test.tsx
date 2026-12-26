@@ -54,13 +54,13 @@ describe("PinModal", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("ignora digitos adicionales a los 6", () => {
+  it("ignora digitos adicionales a los 6", async () => {
     vi.mocked(loginWithPin).mockResolvedValue(okSession);
     render(<PinModal cashier={cashier} onClose={vi.fn()} />);
     typePin("123456789");
     expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Borrar" }));
-    expect(screen.getByRole("button", { name: "Entrar" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() => expect(loginWithPin).toHaveBeenCalledWith("cocinero01", "123456"));
   });
 
   it("limpia el PIN y muestra error con credenciales invalidas", async () => {
@@ -75,12 +75,13 @@ describe("PinModal", () => {
     expect(useAuthStore.getState().token).toBe("");
   });
 
-  it("backspace quita el ultimo digito", () => {
+  it("backspace quita el ultimo digito", async () => {
     vi.mocked(loginWithPin).mockResolvedValue(okSession);
     render(<PinModal cashier={cashier} onClose={vi.fn()} />);
-    typePin("12345");
+    typePin("123456");
     fireEvent.click(screen.getByRole("button", { name: "Borrar" }));
-    expect(screen.getByRole("button", { name: "Entrar" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    await waitFor(() => expect(loginWithPin).toHaveBeenCalledWith("cocinero01", "12345"));
   });
   it("rechaza un operador COMANDERO aunque el PIN sea valido", async () => {
     // Regression: kitchen#27

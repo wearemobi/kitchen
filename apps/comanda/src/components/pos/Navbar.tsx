@@ -1,5 +1,6 @@
 import { ClipboardList, Search, UtensilsCrossed } from "lucide-react";
-import { Button, Input, SatelliteHeader, cn, type SatelliteTheme } from "@kitchen/common";
+import { SatelliteHeader } from "@wearemobi/satellite";
+import { Button, Input, cn, type ThemeMode } from "@wearemobi/ui";
 import { resolveTenantId, type Business } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 
@@ -16,7 +17,7 @@ interface NavbarProps {
   onColumnsChange?: (columns: ComandaColumnCount) => void;
   fontScale?: ComandaFontScale;
   onFontScaleChange?: (scale: ComandaFontScale) => void;
-  theme?: SatelliteTheme;
+  theme?: ThemeMode;
   onToggleTheme?: () => void;
   businesses?: Business[];
   activeBusinessId?: string;

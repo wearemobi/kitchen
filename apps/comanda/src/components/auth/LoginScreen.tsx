@@ -1,4 +1,4 @@
-import { LoginScreen } from "@kitchen/common";
+import { LoginScreen } from "@wearemobi/satellite";
 import { fetchCashiers, loginWithPin, resolveTenantId } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 import { COMANDA_ALLOWED_ROLES } from "../../lib/satelliteRoles";

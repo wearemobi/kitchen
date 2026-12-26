@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
+import { SatelliteHeader } from "@wearemobi/satellite";
 import {
-  applySatelliteTheme,
-  resolveSatelliteTheme,
-  SatelliteHeader,
-} from "@kitchen/common";
+  applyTheme as applySatelliteTheme,
+  resolveTheme as resolveSatelliteTheme,
+} from "@wearemobi/ui";
 
 describe("satellite theme (kitchen#7)", () => {
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe("satellite theme (kitchen#7)", () => {
       />,
     );
 
-    const btn = screen.getByRole("button", { name: "Cambiar a tema claro" });
+    const btn = screen.getByRole("button", { name: "Modo claro" });
     fireEvent.click(btn);
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
   });

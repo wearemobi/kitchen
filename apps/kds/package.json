@@ -17,7 +17,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@kitchen/common": "workspace:*",
+    "@wearemobi/api": "^0.1.0",
+    "@wearemobi/money": "^0.1.0",
+    "@wearemobi/satellite": "^0.1.0",
+    "@wearemobi/ui": "^0.1.0",
     "lucide-react": "^1.75.0",
     "openapi-fetch": "^0.13.4",
     "react": "^19.0.0",

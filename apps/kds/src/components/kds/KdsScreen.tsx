@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChefHat, History, LayoutGrid } from "lucide-react";
-import { Badge, Button, SatelliteHeader, cn, type SatelliteTheme } from "@kitchen/common";
+import { SatelliteHeader } from "@wearemobi/satellite";
+import { Badge, Button, cn, type ThemeMode } from "@wearemobi/ui";
 import { fetchBoard, fetchBusinesses, fireTransition, resolveTenantId, storeBusinessId, storedBusinessId, urlBusinessId, type BoardResponse, type Business, type Station, type Ticket, type TicketTransition } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 import { consolidateItems, detectNewTicketIds, resolveBoardRefreshSelection, stationStartTime } from "../../lib/board";
@@ -25,7 +26,7 @@ const FONT_ZOOM: Record<FontScale, number> = { sm: 0.9, base: 1, lg: 1.15 };
 
 interface KdsScreenProps {
   pollIntervalMs?: number;
-  theme?: SatelliteTheme;
+  theme?: ThemeMode;
   onToggleTheme?: () => void;
 }
 

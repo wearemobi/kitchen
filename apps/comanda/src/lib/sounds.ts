@@ -4,4 +4,4 @@ export {
   playAdd,
   playRemove,
   playSuccess,
-} from "@kitchen/common";
+} from "@wearemobi/satellite";
