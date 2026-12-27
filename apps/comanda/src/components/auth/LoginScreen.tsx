@@ -1,3 +1,4 @@
+import { UtensilsCrossed } from "lucide-react";
 import { LoginScreen } from "@wearemobi/satellite";
 import { fetchCashiers, loginWithPin, resolveTenantId } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
@@ -7,7 +8,8 @@ export default function ComandaLoginScreen() {
   const login = useAuthStore((s) => s.login);
   return (
     <LoginScreen
-      title="MobiWare Comanda"
+      icon={<UtensilsCrossed className="size-10" strokeWidth={1.75} aria-hidden="true" />}
+      title="Comanda"
       subtitle="Mesero"
       operatorsAriaLabel="Operadores de sala"
       allowedRoles={[...COMANDA_ALLOWED_ROLES]}
