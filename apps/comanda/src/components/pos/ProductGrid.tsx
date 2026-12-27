@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Badge } from "@wearemobi/ui";
 import { useCartStore } from "../../store/cart.store";
 import { playAdd } from "../../lib/sounds";
 import { fetchVaultDownloadUrl, type KitchenMenuItem } from "../../lib/api";
@@ -17,6 +18,7 @@ interface ProductGridProps {
 
 export default function ProductGrid({ products, columns = 3 }: ProductGridProps) {
   const addItem = useCartStore((s) => s.addItem);
+  const items = useCartStore((s) => s.items);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function ProductGrid({ products, columns = 3 }: ProductGridProps)
         const imageUrl = product.image_file_id ? imageUrls[key] : undefined;
         const isOutOfStock = product.status === "OUT_OF_STOCK";
         const price = product.effective_price ?? product.effective_price_usd;
+        const inCart = items.find((item) => item.sku === (product.sku ?? ""));
 
         return (
           <li key={key}>
@@ -67,10 +70,10 @@ export default function ProductGrid({ products, columns = 3 }: ProductGridProps)
                 });
                 playAdd();
               }}
-              className={`flex h-full w-full flex-col justify-between rounded-2xl border border-border bg-card p-3 text-left text-card-foreground shadow-xs transition-colors ${
+              className={`flex h-full w-full flex-col justify-between rounded-2xl border border-border/70 bg-card p-3 text-left text-card-foreground shadow-xs transition-all ${
                 isOutOfStock
                   ? "cursor-not-allowed opacity-60"
-                  : "hover:border-accent-brand active:scale-[0.98]"
+                  : "hover:border-app-tint/40 hover:shadow-sm active:scale-[0.98]"
               }`}
             >
               <span className="relative flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
@@ -85,6 +88,15 @@ export default function ProductGrid({ products, columns = 3 }: ProductGridProps)
                   <span className="text-4xl" aria-hidden="true">
                     {product.emoji || "🍽️"}
                   </span>
+                )}
+                {inCart && !isOutOfStock && (
+                  <Badge
+                    variant="accent"
+                    aria-label={`${inCart.quantity / 10000} en carrito`}
+                    className="absolute top-1.5 right-1.5 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
+                  >
+                    {inCart.quantity / 10000}
+                  </Badge>
                 )}
                 {isOutOfStock && (
                   <span className="absolute rounded-full bg-destructive/90 px-2 py-0.5 text-xs font-semibold text-white">
