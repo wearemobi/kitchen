@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ShoppingBag } from "lucide-react";
+import { LayoutGrid, ShoppingBag } from "lucide-react";
 import { Button, type ThemeMode } from "@wearemobi/ui";
 import {
   fetchBusinesses,
@@ -204,66 +204,100 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
         activeBusinessId={activeBusinessId}
         onBusinessChange={handleBusinessChange}
       />
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-        <select
-          aria-label="Menú"
-          value={selectedMenuId}
-          onChange={(event) => {
-            setSelectedMenuId(event.target.value);
-            setSelectedCategoryId("");
-          }}
-          className="rounded-lg border border-border bg-card px-3 py-2 text-sm"
-        >
-          <option value="">Todos los menús</option>
-          {menus
-            .filter((menu) => menu.status !== "INACTIVE")
-            .map((menu) => (
-              <option key={menu.id ?? menu.name} value={menu.id ?? ""}>
-                {menu.name}
-              </option>
-            ))}
-        </select>
-        <button
-          type="button"
-          aria-pressed={!selectedCategoryId}
-          onClick={() => setSelectedCategoryId("")}
-          className={`rounded-full border px-3 py-1.5 text-xs ${
-            !selectedCategoryId
-              ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-              : "border-border text-muted-foreground"
-          }`}
-        >
-          Todas
-        </button>
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            aria-pressed={selectedCategoryId === category.id}
-            onClick={() => setSelectedCategoryId(category.id)}
-            className={`rounded-full border px-3 py-1.5 text-xs ${
-              selectedCategoryId === category.id
-                ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-                : "border-border text-muted-foreground"
-            }`}
-          >
-            {category.name}
-          </button>
-        ))}
-      </div>
       <div className="flex min-h-0 flex-1">
-        <main
-          className="min-w-0 flex-1 overflow-y-auto p-3"
-          style={{ zoom: fontScale === "sm" ? 0.9 : fontScale === "lg" ? 1.12 : 1 }}
-        >
-          {loading && <p className="animate-pulse text-sm text-muted-foreground">Cargando menú…</p>}
-          {error && (
-            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/15 px-4 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          {!loading && !error && <ProductGrid products={filtered} columns={columns} />}
-        </main>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex h-[52px] shrink-0 items-center gap-5 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <button
+              type="button"
+              aria-pressed={!selectedMenuId}
+              onClick={() => {
+                setSelectedMenuId("");
+                setSelectedCategoryId("");
+              }}
+              className={`flex h-full shrink-0 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors ${
+                !selectedMenuId
+                  ? "border-app-tint text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <LayoutGrid className="size-3.5" aria-hidden="true" />
+              Todos
+            </button>
+            {menus.some((menu) => menu.status !== "INACTIVE") && (
+              <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+            )}
+            {menus
+              .filter((menu) => menu.status !== "INACTIVE")
+              .map((menu) => {
+                const menuId = menu.id ?? "";
+                const active = selectedMenuId === menuId;
+                return (
+                  <button
+                    key={menu.id ?? menu.name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedMenuId(menuId);
+                      setSelectedCategoryId("");
+                    }}
+                    className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                      active
+                        ? "border-app-tint text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {menu.name}
+                  </button>
+                );
+              })}
+
+            {categories.length > 0 && (
+              <>
+                <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+                <button
+                  type="button"
+                  aria-pressed={!selectedCategoryId}
+                  onClick={() => setSelectedCategoryId("")}
+                  className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                    !selectedCategoryId
+                      ? "border-app-tint text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Todas
+                </button>
+                {categories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={selectedCategoryId === category.id}
+                    onClick={() => setSelectedCategoryId(category.id)}
+                    className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                      selectedCategoryId === category.id
+                        ? "border-app-tint text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+
+          <main
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4"
+            style={{ zoom: fontScale === "sm" ? 0.9 : fontScale === "lg" ? 1.12 : 1 }}
+          >
+            {loading && <p className="animate-pulse text-sm text-muted-foreground">Cargando menú…</p>}
+            {error && (
+              <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/15 px-4 py-2 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            {!loading && !error && <ProductGrid products={filtered} columns={columns} />}
+          </main>
+        </div>
 
         <aside className="hidden w-[380px] shrink-0 lg:block">
           <Cart

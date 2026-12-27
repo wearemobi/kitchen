@@ -155,7 +155,7 @@ export default function KdsScreen({
     view_type: "queue",
     tickets: stations.flatMap((s) => s.tickets ?? []),
   } as Station;
-  const navStations: Station[] = stations.length > 0 ? [...stations, allStation] : stations;
+  const navStations: Station[] = stations.length > 0 ? [allStation, ...stations] : stations;
   const activeStation = navStations.find((s) => s.id === activeStationId);
   const tickets = activeStation?.tickets ?? [];
   const completedCount = tickets.filter(
@@ -204,34 +204,33 @@ export default function KdsScreen({
         operatorName={operatorName}
         bottomSlot={
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <Badge
-                variant="secondary"
-                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
-              >
-                <span>Pendientes:</span>
-                <strong className="font-semibold text-amber-600 dark:text-amber-400">
+            <div className="flex items-center gap-4">
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Pendientes
+                </span>
+                <strong className="text-lg font-bold leading-none tabular-nums text-amber-600 dark:text-amber-400">
                   {board?.stats?.pending_tickets ?? 0}
                 </strong>
-              </Badge>
-              <Badge
-                variant="secondary"
-                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
-              >
-                <span>En prep:</span>
-                <strong className="font-semibold text-emerald-600 dark:text-emerald-400">
+              </div>
+              <span aria-hidden="true" className="h-7 w-px shrink-0 bg-border" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  En prep
+                </span>
+                <strong className="text-lg font-bold leading-none tabular-nums text-emerald-600 dark:text-emerald-400">
                   {board?.stats?.in_progress_tickets ?? 0}
                 </strong>
-              </Badge>
-              <Badge
-                variant="secondary"
-                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
-              >
-                <span>Prom:</span>
-                <strong className="font-semibold text-foreground">
+              </div>
+              <span aria-hidden="true" className="h-7 w-px shrink-0 bg-border" />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Prom
+                </span>
+                <strong className="text-lg font-bold leading-none tabular-nums text-foreground">
                   {(board?.stats?.avg_prep_time_minutes ?? 0).toFixed(1)}m
                 </strong>
-              </Badge>
+              </div>
             </div>
 
             <div className="flex items-center gap-1.5 sm:shrink-0">
@@ -321,44 +320,51 @@ export default function KdsScreen({
       />
 
       {stations.length > 0 && (
-        <nav aria-label="Estaciones de cocina" className="flex gap-2 overflow-x-auto border-b border-border bg-card/60 px-4 py-2">
+        <nav
+          aria-label="Estaciones de cocina"
+          className="flex h-[52px] shrink-0 items-center gap-5 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {navStations.map((station) => {
             const count = (station.tickets ?? []).filter((t) => t.status === "PENDING").length;
             const active = station.id === activeStationId;
             const hasNew = !active && highlightedStationIds.has(station.id ?? "");
             return (
-              <button
-                key={station.id}
-                type="button"
-                onClick={() => handleStationSelect(station.id ?? "")}
-                aria-pressed={active}
-                data-has-new={hasNew ? "true" : undefined}
-                className={cn(
-                  "flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors",
-                  active
-                    ? "bg-accent-brand text-accent-brand-foreground shadow-xs"
-                    : "border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
-                  hasNew && "animate-pulse border-amber-500 bg-amber-500/15 text-amber-700 ring-2 ring-amber-400/60 dark:border-amber-400 dark:text-amber-200",
+              <div key={station.id} className="flex h-full shrink-0 items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => handleStationSelect(station.id ?? "")}
+                  aria-pressed={active}
+                  data-has-new={hasNew ? "true" : undefined}
+                  className={cn(
+                    "flex h-full shrink-0 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors",
+                    active
+                      ? "border-app-tint text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground",
+                    hasNew && "animate-pulse border-amber-500 text-amber-700 dark:text-amber-300",
+                  )}
+                >
+                  {station.id === "__all__" ? (
+                    <LayoutGrid className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    station.icon && <span aria-hidden="true">{station.icon}</span>
+                  )}
+                  {station.name}
+                  {stationStartTime(station) && (
+                    <StationTimer startedAt={stationStartTime(station)} active={active} />
+                  )}
+                  {count > 0 && (
+                    <Badge
+                      variant={active ? "secondary" : "amber"}
+                      className="rounded-full px-2 py-0 text-[11px] font-bold"
+                    >
+                      {count}
+                    </Badge>
+                  )}
+                </button>
+                {station.id === "__all__" && stations.length > 0 && (
+                  <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
                 )}
-              >
-                {station.id === "__all__" ? (
-                  <LayoutGrid className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  station.icon && <span aria-hidden="true">{station.icon}</span>
-                )}
-                {station.name}
-                {stationStartTime(station) && (
-                  <StationTimer startedAt={stationStartTime(station)} active={active} />
-                )}
-                {count > 0 && (
-                  <Badge
-                    variant={active ? "secondary" : "amber"}
-                    className="rounded-full px-2 py-0 text-[11px] font-bold"
-                  >
-                    {count}
-                  </Badge>
-                )}
-              </button>
+              </div>
             );
           })}
         </nav>

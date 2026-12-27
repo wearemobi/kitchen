@@ -90,7 +90,7 @@ describe("PosScreen — catálogo activo de cocina (SPEC-W173)", () => {
     await waitFor(() => expect(screen.queryByText("Pupusa de frijol")).toBeNull());
     expect(screen.getByText("Gaseosa")).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText("Menú"), { target: { value: "menu-1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Almuerzo" }));
     await waitFor(() =>
       expect(fetchKitchenMenuItems).toHaveBeenCalledWith(
         "business-1",
