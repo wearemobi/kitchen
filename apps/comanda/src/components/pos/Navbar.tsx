@@ -1,6 +1,6 @@
 import { ClipboardList, Search, UtensilsCrossed } from "lucide-react";
 import { SatelliteHeader } from "@wearemobi/satellite";
-import { Button, Input, cn, type ThemeMode } from "@wearemobi/ui";
+import { Badge, Input, cn, type ThemeMode } from "@wearemobi/ui";
 import { resolveTenantId, type Business } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 
@@ -46,31 +46,13 @@ export default function Navbar({
 
   return (
     <SatelliteHeader
-      title="MobiWare Comanda"
+      title="Comanda"
       tenantId={resolveTenantId()}
       icon={<UtensilsCrossed className="size-4" aria-hidden="true" />}
       businesses={businesses}
       activeBusinessId={activeBusinessId}
       onBusinessChange={onBusinessChange}
-      metrics={[
-        {
-          label: "Mesa",
-          value: table,
-        },
-        {
-          label: "Carrito",
-          value: cartCount,
-          valueClassName: cartCount > 0 ? "text-emerald-600 dark:text-emerald-400" : undefined,
-          className: "lg:hidden",
-        },
-      ]}
       operatorName={operatorName}
-      actions={
-        <Button variant="outline" size="xs" onClick={onOpenOrders} className="h-7 gap-1.5">
-          <ClipboardList className="size-3.5" aria-hidden="true" />
-          <span>Órdenes</span>
-        </Button>
-      }
       viewOptions={
         hasViewOptions ? (
           <>
@@ -131,18 +113,55 @@ export default function Navbar({
       onToggleTheme={onToggleTheme}
       onLogout={logout}
       bottomSlot={
-        <div className="relative">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <Input
-            type="search"
-            value={search}
-            onChange={(e) => onSearch(e.target.value)}
-            placeholder="Buscar platillo…"
-            className="pl-9 focus-visible:ring-accent-brand"
-          />
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <Input
+              type="search"
+              value={search}
+              onChange={(e) => onSearch(e.target.value)}
+              placeholder="Buscar platillo…"
+              className="h-10 pl-9 focus-visible:ring-accent-brand"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
+            <div className="flex items-center gap-1.5 text-xs">
+              <Badge
+                variant="secondary"
+                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
+              >
+                <span>Mesa:</span>
+                <strong className="font-semibold text-foreground">{table}</strong>
+              </Badge>
+              <Badge
+                variant="secondary"
+                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums lg:hidden"
+              >
+                <span>Carrito:</span>
+                <strong
+                  className={cn(
+                    "font-semibold text-foreground",
+                    cartCount > 0 && "text-emerald-600 dark:text-emerald-400",
+                  )}
+                >
+                  {cartCount}
+                </strong>
+              </Badge>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenOrders}
+              aria-label="Órdenes"
+              title="Órdenes abiertas"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border/70 bg-background px-3 text-xs font-medium text-foreground/85 transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40"
+            >
+              <ClipboardList className="size-4" aria-hidden="true" />
+              <span>Órdenes</span>
+            </button>
+          </div>
         </div>
       }
     />

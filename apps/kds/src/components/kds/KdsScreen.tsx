@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2, ChefHat, History, LayoutGrid } from "lucide-react";
+import { CheckCircle2, ChefHat, History, LayoutGrid, RefreshCw } from "lucide-react";
 import { SatelliteHeader } from "@wearemobi/satellite";
 import { Badge, Button, cn, type ThemeMode } from "@wearemobi/ui";
 import { fetchBoard, fetchBusinesses, fireTransition, resolveTenantId, storeBusinessId, storedBusinessId, urlBusinessId, type BoardResponse, type Business, type Station, type Ticket, type TicketTransition } from "../../lib/api";
@@ -195,29 +195,76 @@ export default function KdsScreen({
   return (
     <div className="flex h-full flex-col bg-background text-foreground">
       <SatelliteHeader
-        title="MobiWare KDS"
+        title="Cocina"
         tenantId={resolveTenantId()}
         icon={<ChefHat className="size-4" aria-hidden="true" />}
         businesses={businesses}
         activeBusinessId={businessId}
         onBusinessChange={handleBusinessChange}
-        metrics={[
-          {
-            label: "Pendientes",
-            value: board?.stats?.pending_tickets ?? 0,
-            valueClassName: "text-amber-600 dark:text-amber-400",
-          },
-          {
-            label: "En prep",
-            value: board?.stats?.in_progress_tickets ?? 0,
-            valueClassName: "text-emerald-600 dark:text-emerald-400",
-          },
-          {
-            label: "Prom",
-            value: `${(board?.stats?.avg_prep_time_minutes ?? 0).toFixed(1)}m`,
-          },
-        ]}
         operatorName={operatorName}
+        bottomSlot={
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <Badge
+                variant="secondary"
+                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
+              >
+                <span>Pendientes:</span>
+                <strong className="font-semibold text-amber-600 dark:text-amber-400">
+                  {board?.stats?.pending_tickets ?? 0}
+                </strong>
+              </Badge>
+              <Badge
+                variant="secondary"
+                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
+              >
+                <span>En prep:</span>
+                <strong className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  {board?.stats?.in_progress_tickets ?? 0}
+                </strong>
+              </Badge>
+              <Badge
+                variant="secondary"
+                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
+              >
+                <span>Prom:</span>
+                <strong className="font-semibold text-foreground">
+                  {(board?.stats?.avg_prep_time_minutes ?? 0).toFixed(1)}m
+                </strong>
+              </Badge>
+            </div>
+
+            <div className="flex items-center gap-1.5 sm:shrink-0">
+              {completedCount > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={showCompleted}
+                  title={showCompleted ? "Ocultar órdenes completadas" : "Ver órdenes completadas"}
+                  onClick={() => setShowCompleted((v) => !v)}
+                  className={cn(
+                    "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40",
+                    showCompleted
+                      ? "border-transparent bg-app-tint text-app-tint-foreground"
+                      : "border-border/70 bg-background text-foreground/85 hover:bg-muted/70 hover:text-foreground",
+                  )}
+                >
+                  <History className="size-4" aria-hidden="true" />
+                  <span>{showCompleted ? "Ocultar" : `Historial (${completedCount})`}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void refresh()}
+                aria-label="Actualizar tablero"
+                title="Actualizar tablero"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border/70 bg-background px-3 text-xs font-medium text-foreground/85 transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40"
+              >
+                <RefreshCw className="size-4" aria-hidden="true" />
+                <span>Actualizar</span>
+              </button>
+            </div>
+          </div>
+        }
         viewOptions={
           <>
             <div className="flex flex-col gap-1.5">
@@ -267,23 +314,6 @@ export default function KdsScreen({
               </div>
             </div>
           </>
-        }
-        actions={
-          completedCount > 0 ? (
-            <Button
-              variant={showCompleted ? "secondary" : "outline"}
-              size="xs"
-              aria-pressed={showCompleted}
-              title={showCompleted ? "Ocultar órdenes completadas" : "Ver órdenes completadas"}
-              onClick={() => setShowCompleted((v) => !v)}
-              className="h-7 text-muted-foreground hover:text-foreground"
-            >
-              <History className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {showCompleted ? "Ocultar" : `Historial (${completedCount})`}
-              </span>
-            </Button>
-          ) : undefined
         }
         theme={theme}
         onToggleTheme={onToggleTheme}
