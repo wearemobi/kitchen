@@ -111,7 +111,7 @@ describe("OpenOrdersDialog — visibilidad de estado de pago (SPEC-KSAT4)", () =
 
     const checkout = screen.getByRole("button", { name: "Enviar a Cocina" });
     expect(checkout).toBeDisabled();
-    expect(screen.getByPlaceholderText("Mesa")).toBeDisabled();
+    expect(screen.getByLabelText("Mesa")).toBeDisabled();
 
     fireEvent.click(checkout);
     expect(onSend).not.toHaveBeenCalled();
@@ -136,7 +136,7 @@ describe("OpenOrdersDialog — visibilidad de estado de pago (SPEC-KSAT4)", () =
     expect(screen.queryByRole("status")).toBeNull();
     const checkout = screen.getByRole("button", { name: "Enviar a Cocina" });
     expect(checkout).not.toBeDisabled();
-    expect(screen.getByPlaceholderText("Mesa")).not.toBeDisabled();
+    expect(screen.getByLabelText("Mesa")).not.toBeDisabled();
 
     fireEvent.click(checkout);
     expect(onSend).toHaveBeenCalledTimes(1);

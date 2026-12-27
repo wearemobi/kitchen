@@ -20,7 +20,7 @@ describe("Cart total & business_id resolution", () => {
     useCartStore.getState().addItem({ sku: "COCA", name: "Coca Cola", unitPrice: 10000 });
 
     render(<Cart onClose={() => {}} onSend={() => {}} sending={false} sendError="" />);
-    expect(screen.getByText("$2.00")).toBeTruthy();
+    expect(screen.getAllByText("$2.00").length).toBeGreaterThanOrEqual(2);
   });
 
   it("resolves business_id from /v1/orders/businesses when VITE_BUSINESS_ID is unset", async () => {

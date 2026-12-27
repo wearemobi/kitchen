@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Badge } from "@wearemobi/ui";
-import { X } from "lucide-react";
+import { ArrowRight, Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
+import { Badge, Button, cn } from "@wearemobi/ui";
 import { useCartStore } from "../../store/cart.store";
 import { playRemove } from "../../lib/sounds";
 
@@ -47,6 +47,7 @@ export default function Cart({
   const [noteDraft, setNoteDraft] = useState<Record<string, string>>({});
 
   const total = items.reduce((acc, i) => acc + Math.round((i.quantity * i.unitPrice) / 10000), 0);
+  const itemCount = items.reduce((acc, i) => acc + i.quantity / 10000, 0);
   const isSettled = loadedOrder?.payment_status === "PAID";
 
   const content = (
@@ -54,103 +55,153 @@ export default function Cart({
       data-accent="kitchen"
       data-testid="comanda-cart"
       data-variant={variant}
-      className={
+      className={cn(
         variant === "panel"
-          ? "flex h-full min-h-0 flex-col border-l border-border bg-card"
-          : "max-h-[85vh] w-full overflow-y-auto rounded-t-3xl border-t border-border bg-card p-4"
-      }
+          ? "flex h-full min-h-0 flex-col border-l border-border bg-card/40"
+          : "flex max-h-[85vh] w-full flex-col rounded-t-3xl border-t border-border bg-card",
+      )}
       onClick={variant === "drawer" ? (e) => e.stopPropagation() : undefined}
     >
-      <div className={variant === "panel" ? "flex items-center justify-between border-b border-border px-4 py-3" : "mb-3 flex items-center justify-between"}>
-        <h2 className="text-lg font-bold text-foreground">Carrito</h2>
+      <div
+        className={cn(
+          "flex items-center justify-between border-b border-border px-4 py-3",
+          variant === "panel" && "bg-card/80",
+        )}
+      >
+        <div className="flex items-center gap-2">
+          <ShoppingCart className="size-4 text-app-tint" aria-hidden="true" />
+          <h2 className="text-sm font-bold tracking-tight text-foreground">Carrito</h2>
+          {itemCount > 0 && (
+            <Badge
+              variant="secondary"
+              className="px-2 py-0.5 text-[11px] font-semibold tabular-nums"
+            >
+              {itemCount}
+            </Badge>
+          )}
+        </div>
         {variant === "drawer" ? (
           <button
             type="button"
             onClick={onClose}
             aria-label="Cerrar carrito"
-            className="rounded-full p-2 text-muted-foreground hover:bg-muted"
+            className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         ) : null}
       </div>
 
-      <div className={variant === "panel" ? "min-h-0 flex-1 overflow-y-auto p-4" : ""}>
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         <div className="mb-3 grid grid-cols-2 gap-2">
-          <input
-            value={table}
-            onChange={(e) => setTable(e.target.value)}
-            disabled={isSettled}
-            aria-label="Mesa"
-            className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
-            placeholder="Mesa"
-          />
-          <select
-            value={channel}
-            onChange={(e) => setChannel(e.target.value as "DINE_IN" | "TAKEAWAY" | "DELIVERY")}
-            disabled={isSettled}
-            aria-label="Canal"
-            className="rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground disabled:opacity-50"
-          >
-            <option value="DINE_IN">En mesa</option>
-            <option value="TAKEAWAY">Para llevar</option>
-            <option value="DELIVERY">Delivery</option>
-          </select>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-medium text-muted-foreground">Mesa</span>
+            <input
+              value={table}
+              onChange={(e) => setTable(e.target.value)}
+              disabled={isSettled}
+              aria-label="Mesa"
+              className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40 disabled:opacity-50"
+              placeholder="Ej. 4"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[11px] font-medium text-muted-foreground">Tipo</span>
+            <select
+              value={channel}
+              onChange={(e) => setChannel(e.target.value as "DINE_IN" | "TAKEAWAY" | "DELIVERY")}
+              disabled={isSettled}
+              aria-label="Canal"
+              className="h-9 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40 disabled:opacity-50"
+            >
+              <option value="DINE_IN">En mesa</option>
+              <option value="TAKEAWAY">Para llevar</option>
+              <option value="DELIVERY">Delivery</option>
+            </select>
+          </label>
         </div>
 
-        <ul className="flex flex-col gap-3">
-          {items.map((item) => (
-            <li key={item.sku} className="rounded-2xl border border-border bg-background p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground">{item.name}</p>
-                  <p className="text-xs text-muted-foreground">${money(item.unitPrice)} c/u</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      decrement(item.sku);
-                      playRemove();
-                    }}
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border py-10 text-center text-muted-foreground">
+            <ShoppingCart className="size-6 opacity-40" aria-hidden="true" />
+            <p className="text-xs">Agrega platillos para comenzar.</p>
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-2.5">
+            {items.map((item) => {
+              const lineTotal = Math.round((item.quantity * item.unitPrice) / 10000);
+              return (
+                <li
+                  key={item.sku}
+                  className="rounded-xl border border-border bg-background p-3 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold leading-tight text-foreground">
+                        {item.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
+                        <span className="font-mono">{item.sku}</span> · ${money(item.unitPrice)} c/u
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.sku)}
+                      disabled={isSettled}
+                      aria-label={`Quitar ${item.name}`}
+                      title="Quitar"
+                      className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                    >
+                      <Trash2 className="size-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <div className="inline-flex items-center rounded-lg border border-border bg-card p-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          decrement(item.sku);
+                          playRemove();
+                        }}
+                        disabled={isSettled}
+                        aria-label={`Disminuir ${item.name}`}
+                        className="flex size-7 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                      >
+                        <Minus className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <span className="w-7 text-center text-sm font-medium tabular-nums text-foreground">
+                        {item.quantity / 10000}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => increment(item.sku)}
+                        disabled={isSettled}
+                        aria-label={`Aumentar ${item.name}`}
+                        className="flex size-7 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+                      >
+                        <Plus className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                    <span className="text-sm font-bold tabular-nums text-foreground">
+                      ${money(lineTotal)}
+                    </span>
+                  </div>
+
+                  <input
+                    value={noteDraft[item.sku] ?? item.notes}
+                    onChange={(e) => setNoteDraft((d) => ({ ...d, [item.sku]: e.target.value }))}
+                    onBlur={() => setNotes(item.sku, noteDraft[item.sku] ?? item.notes)}
                     disabled={isSettled}
-                    aria-label={`Disminuir ${item.name}`}
-                    className="size-8 rounded-lg bg-muted text-foreground disabled:opacity-50"
-                  >
-                    −
-                  </button>
-                  <span className="w-6 text-center text-sm text-foreground">{item.quantity / 10000}</span>
-                  <button
-                    type="button"
-                    onClick={() => increment(item.sku)}
-                    disabled={isSettled}
-                    aria-label={`Aumentar ${item.name}`}
-                    className="size-8 rounded-lg bg-muted text-foreground disabled:opacity-50"
-                  >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.sku)}
-                    disabled={isSettled}
-                    className="ml-1 text-xs text-destructive disabled:opacity-50"
-                  >
-                    Quitar
-                  </button>
-                </div>
-              </div>
-              <input
-                value={noteDraft[item.sku] ?? item.notes}
-                onChange={(e) => setNoteDraft((d) => ({ ...d, [item.sku]: e.target.value }))}
-                onBlur={() => setNotes(item.sku, noteDraft[item.sku] ?? item.notes)}
-                disabled={isSettled}
-                placeholder="Nota del ítem…"
-                aria-label={`Nota de ${item.name}`}
-                className="mt-2 w-full rounded-lg border border-border bg-card px-2 py-1 text-xs text-foreground placeholder:text-muted-foreground disabled:opacity-50"
-              />
-            </li>
-          ))}
-        </ul>
+                    placeholder="Nota del ítem…"
+                    aria-label={`Nota de ${item.name}`}
+                    className="mt-2 h-8 w-full rounded-lg border border-border/70 bg-card px-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40 disabled:opacity-50"
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         <textarea
           value={globalNotes}
@@ -158,15 +209,15 @@ export default function Cart({
           disabled={isSettled}
           placeholder="Notas generales de la comanda…"
           aria-label="Notas generales"
-          className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
+          className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-app-tint/40 disabled:opacity-50"
           rows={2}
         />
       </div>
 
-      <div className={variant === "panel" ? "border-t border-border p-4" : "mt-4"}>
+      <div className="border-t border-border bg-card p-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">Total</span>
-          <span className="text-lg font-bold text-emerald-500">${money(total)}</span>
+          <span className="text-sm font-medium text-muted-foreground">Total</span>
+          <span className="text-lg font-bold tabular-nums text-app-tint">${money(total)}</span>
         </div>
 
         {isSettled ? (
@@ -190,14 +241,17 @@ export default function Cart({
           </p>
         )}
 
-        <button
+        <Button
           type="button"
+          variant="accent"
+          size="lg"
           onClick={onSend}
           disabled={sending || items.length === 0 || isSettled}
-          className="mt-3 h-14 w-full rounded-2xl bg-emerald-500 text-lg font-bold text-emerald-950 transition-opacity disabled:opacity-40"
+          className="mt-3 h-11 w-full rounded-xl font-semibold"
         >
-          {sending ? "Enviando…" : "Enviar a Cocina"}
-        </button>
+          <span>{sending ? "Enviando…" : "Enviar a Cocina"}</span>
+          {!sending && <ArrowRight className="size-4" aria-hidden="true" />}
+        </Button>
       </div>
     </div>
   );
