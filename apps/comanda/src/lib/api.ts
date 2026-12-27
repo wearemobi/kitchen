@@ -165,10 +165,21 @@ export async function loginWithPin(username: string, pin: string): Promise<PinLo
     body: { username, pin },
   });
   if (error || !data) {
+    const rawDetail =
+      error && typeof error === "object" && "detail" in error && typeof error.detail === "string"
+        ? error.detail
+        : "";
+    const detailLower = rawDetail.toLowerCase();
     const detail =
-      response.status === 401
-        ? "PIN incorrecto para este operador."
-        : "No fue posible iniciar sesión.";
+      response.status === 423 ||
+      response.status === 429 ||
+      detailLower.includes("locked")
+        ? "Cuenta bloqueada temporalmente por intentos fallidos."
+        : response.status === 403
+          ? rawDetail || "Este operador no está activo o no tiene permiso."
+          : response.status === 401
+            ? "PIN incorrecto para este operador."
+            : rawDetail || "No fue posible iniciar sesión.";
     throw new Error(detail);
   }
   return data;
