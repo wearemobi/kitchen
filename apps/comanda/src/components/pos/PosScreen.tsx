@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ShoppingBag } from "lucide-react";
+import { LayoutGrid, ShoppingBag } from "lucide-react";
 import { Button, type ThemeMode } from "@wearemobi/ui";
 import {
   fetchBusinesses,
@@ -214,12 +214,13 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
                 setSelectedMenuId("");
                 setSelectedCategoryId("");
               }}
-              className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+              className={`flex h-full shrink-0 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors ${
                 !selectedMenuId
                   ? "border-app-tint text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
+              <LayoutGrid className="size-3.5" aria-hidden="true" />
               Todos
             </button>
             {menus
