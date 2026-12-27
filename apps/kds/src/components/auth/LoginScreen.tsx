@@ -9,8 +9,8 @@ export default function KdsLoginScreen() {
   return (
     <LoginScreen
       icon={<ChefHat className="size-10" strokeWidth={1.75} aria-hidden="true" />}
-      title="KDS"
-      subtitle="Estación de cocina"
+      title="Cocina"
+      subtitle="KDS"
       operatorsAriaLabel="Operadores de cocina"
       allowedRoles={[...KDS_ALLOWED_ROLES]}
       accentColor="amber"
