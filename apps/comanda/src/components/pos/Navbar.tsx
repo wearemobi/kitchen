@@ -11,7 +11,7 @@ interface NavbarProps {
   search: string;
   onSearch: (value: string) => void;
   onOpenOrders: () => void;
-  table: string;
+  table?: string;
   cartCount?: number;
   columns?: ComandaColumnCount;
   onColumnsChange?: (columns: ComandaColumnCount) => void;
@@ -28,7 +28,6 @@ export default function Navbar({
   search,
   onSearch,
   onOpenOrders,
-  table,
   cartCount = 0,
   columns = 3,
   onColumnsChange,
@@ -127,30 +126,21 @@ export default function Navbar({
               className="h-10 pl-9 focus-visible:ring-accent-brand"
             />
           </div>
-          <div className="flex items-center justify-between gap-2 sm:shrink-0 sm:justify-end">
-            <div className="flex items-center gap-1.5 text-xs">
-              <Badge
-                variant="secondary"
-                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums"
+          <div className="flex items-center justify-end gap-2 sm:shrink-0">
+            <Badge
+              variant="secondary"
+              className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 text-xs font-normal text-muted-foreground tabular-nums lg:hidden"
+            >
+              <span>Carrito:</span>
+              <strong
+                className={cn(
+                  "font-semibold text-foreground",
+                  cartCount > 0 && "text-emerald-600 dark:text-emerald-400",
+                )}
               >
-                <span>Mesa:</span>
-                <strong className="font-semibold text-foreground">{table}</strong>
-              </Badge>
-              <Badge
-                variant="secondary"
-                className="gap-1 border-transparent bg-muted/60 px-2.5 py-1 font-normal text-muted-foreground tabular-nums lg:hidden"
-              >
-                <span>Carrito:</span>
-                <strong
-                  className={cn(
-                    "font-semibold text-foreground",
-                    cartCount > 0 && "text-emerald-600 dark:text-emerald-400",
-                  )}
-                >
-                  {cartCount}
-                </strong>
-              </Badge>
-            </div>
+                {cartCount}
+              </strong>
+            </Badge>
             <button
               type="button"
               onClick={onOpenOrders}
