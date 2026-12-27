@@ -64,7 +64,7 @@ export default function Cart({
     >
       <div
         className={cn(
-          "flex items-center justify-between border-b border-border px-4 py-3",
+          "flex h-[52px] shrink-0 items-center justify-between border-b border-border px-4",
           variant === "panel" && "bg-card/80",
         )}
       >

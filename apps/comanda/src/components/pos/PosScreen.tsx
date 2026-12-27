@@ -204,66 +204,69 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
         activeBusinessId={activeBusinessId}
         onBusinessChange={handleBusinessChange}
       />
-      <div className="flex flex-wrap items-center gap-2 border-b border-border px-3 py-2">
-        <select
-          aria-label="Menú"
-          value={selectedMenuId}
-          onChange={(event) => {
-            setSelectedMenuId(event.target.value);
-            setSelectedCategoryId("");
-          }}
-          className="rounded-lg border border-border bg-card px-3 py-2 text-sm"
-        >
-          <option value="">Todos los menús</option>
-          {menus
-            .filter((menu) => menu.status !== "INACTIVE")
-            .map((menu) => (
-              <option key={menu.id ?? menu.name} value={menu.id ?? ""}>
-                {menu.name}
-              </option>
-            ))}
-        </select>
-        <button
-          type="button"
-          aria-pressed={!selectedCategoryId}
-          onClick={() => setSelectedCategoryId("")}
-          className={`rounded-full border px-3 py-1.5 text-xs ${
-            !selectedCategoryId
-              ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-              : "border-border text-muted-foreground"
-          }`}
-        >
-          Todas
-        </button>
-        {categories.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            aria-pressed={selectedCategoryId === category.id}
-            onClick={() => setSelectedCategoryId(category.id)}
-            className={`rounded-full border px-3 py-1.5 text-xs ${
-              selectedCategoryId === category.id
-                ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-                : "border-border text-muted-foreground"
-            }`}
-          >
-            {category.name}
-          </button>
-        ))}
-      </div>
       <div className="flex min-h-0 flex-1">
-        <main
-          className="min-w-0 flex-1 overflow-y-auto p-3"
-          style={{ zoom: fontScale === "sm" ? 0.9 : fontScale === "lg" ? 1.12 : 1 }}
-        >
-          {loading && <p className="animate-pulse text-sm text-muted-foreground">Cargando menú…</p>}
-          {error && (
-            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/15 px-4 py-2 text-sm text-destructive">
-              {error}
-            </p>
-          )}
-          {!loading && !error && <ProductGrid products={filtered} columns={columns} />}
-        </main>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex h-[52px] shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <select
+              aria-label="Menú"
+              value={selectedMenuId}
+              onChange={(event) => {
+                setSelectedMenuId(event.target.value);
+                setSelectedCategoryId("");
+              }}
+              className="h-8 shrink-0 rounded-lg border border-border bg-card px-2.5 text-xs"
+            >
+              <option value="">Todos los menús</option>
+              {menus
+                .filter((menu) => menu.status !== "INACTIVE")
+                .map((menu) => (
+                  <option key={menu.id ?? menu.name} value={menu.id ?? ""}>
+                    {menu.name}
+                  </option>
+                ))}
+            </select>
+            <button
+              type="button"
+              aria-pressed={!selectedCategoryId}
+              onClick={() => setSelectedCategoryId("")}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs ${
+                !selectedCategoryId
+                  ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
+                  : "border-border text-muted-foreground"
+              }`}
+            >
+              Todas
+            </button>
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                aria-pressed={selectedCategoryId === category.id}
+                onClick={() => setSelectedCategoryId(category.id)}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs ${
+                  selectedCategoryId === category.id
+                    ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                {category.name}
+              </button>
+            ))}
+          </div>
+
+          <main
+            className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4"
+            style={{ zoom: fontScale === "sm" ? 0.9 : fontScale === "lg" ? 1.12 : 1 }}
+          >
+            {loading && <p className="animate-pulse text-sm text-muted-foreground">Cargando menú…</p>}
+            {error && (
+              <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/15 px-4 py-2 text-sm text-destructive">
+                {error}
+              </p>
+            )}
+            {!loading && !error && <ProductGrid products={filtered} columns={columns} />}
+          </main>
+        </div>
 
         <aside className="hidden w-[380px] shrink-0 lg:block">
           <Cart
