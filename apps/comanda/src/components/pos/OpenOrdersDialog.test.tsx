@@ -50,19 +50,41 @@ describe("OpenOrdersDialog — visibilidad de estado de pago (SPEC-KSAT4)", () =
     useCartStore.getState().clear();
   });
 
-  it("muestra PAID en verde con metadatos fiscales y UNPAID en ámbar", async () => {
-    render(<OpenOrdersDialog onClose={() => {}} />);
+  it("muestra Pagada en verde con metadatos fiscales, Pendiente en ámbar y usa tokens del tema", async () => {
+    const { container } = render(<OpenOrdersDialog onClose={() => {}} />);
 
-    expect(await screen.findByText("PAID")).toBeTruthy();
-    expect(screen.getByText("UNPAID")).toBeTruthy();
+    const paidLabel = await screen.findByText("Pagada");
+    const unpaidLabel = screen.getByText("Pendiente");
     expect(screen.getByText("Liquidada en Caja")).toBeTruthy();
     expect(screen.getByText("Folio: F-1052")).toBeTruthy();
     expect(screen.getByText("Documento: 01")).toBeTruthy();
 
-    const paidBadge = screen.getByText("PAID");
-    const unpaidBadge = screen.getByText("UNPAID");
-    expect(paidBadge.className).toContain("bg-emerald-500/15");
-    expect(unpaidBadge.className).toContain("bg-amber-500/15");
+    expect(paidLabel.className).toContain("text-emerald-700");
+    expect(unpaidLabel.className).toContain("text-amber-700");
+    expect(container.innerHTML).not.toContain("bg-zinc-900");
+    expect(container.innerHTML).not.toContain("bg-zinc-950");
+    expect(container.innerHTML).not.toContain("border-zinc-800");
+  });
+
+  it("usa el id corto cuando display_id es vacío y limpia el prefijo Mesa:", async () => {
+    vi.mocked(listOpenOrders).mockResolvedValueOnce({
+      items: [
+        {
+          id: "70bdbaaa-1234",
+          display_id: "",
+          status: "PENDING",
+          notes: "Mesa: Mesa 1.",
+          payment_status: "UNPAID",
+          total_amount: 67800,
+        },
+      ],
+    } as never);
+
+    render(<OpenOrdersDialog onClose={() => {}} />);
+
+    expect(await screen.findByText("#70bdbaaa")).toBeTruthy();
+    expect(screen.getByText("Mesa 1")).toBeTruthy();
+    expect(screen.getByText("$6.78")).toBeTruthy();
   });
 
   it("bloquea el reenvío a cobro de una orden liquidada", async () => {

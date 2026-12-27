@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { X } from "lucide-react";
 import { PaymentForm, PaymentReceipt } from "@wearemobi/pay/ui";
 import {
   MONEY_SCALE,
@@ -183,22 +184,22 @@ export default function OrderPaymentDialog({
     return (
       <div
         data-accent="kitchen"
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
         onClick={onClose}
       >
         <div
-          className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl border border-zinc-800 bg-zinc-900 p-5"
+          className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-5 text-foreground shadow-xl"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-bold">Comprobante de cobro</h2>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Comprobante de cobro</h2>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full p-2 text-zinc-400 hover:bg-zinc-800"
+              className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               aria-label="Cerrar"
             >
-              ✕
+              <X className="size-4" aria-hidden="true" />
             </button>
           </div>
           <PaymentReceipt
@@ -215,22 +216,24 @@ export default function OrderPaymentDialog({
   return (
     <div
       data-accent="kitchen"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-3xl border border-zinc-800 bg-zinc-900 p-5"
+        className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-5 text-foreground shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold">Cobro · #{order.display_id ?? order.id?.slice(0, 8)}</h2>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold">
+            Cobro · {order.display_id?.trim() || `#${(order.id ?? "").slice(0, 8)}`}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-2 text-zinc-400 hover:bg-zinc-800"
+            className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             aria-label="Cerrar"
           >
-            ✕
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
         <PaymentForm
