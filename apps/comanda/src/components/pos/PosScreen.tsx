@@ -223,6 +223,9 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
               <LayoutGrid className="size-3.5" aria-hidden="true" />
               Todos
             </button>
+            {menus.some((menu) => menu.status !== "INACTIVE") && (
+              <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+            )}
             {menus
               .filter((menu) => menu.status !== "INACTIVE")
               .map((menu) => {
