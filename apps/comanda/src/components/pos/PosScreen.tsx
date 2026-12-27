@@ -206,52 +206,79 @@ export default function PosScreen({ theme, onToggleTheme }: PosScreenProps = {})
       />
       <div className="flex min-h-0 flex-1">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex h-[52px] shrink-0 items-center gap-2 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <select
-              aria-label="Menú"
-              value={selectedMenuId}
-              onChange={(event) => {
-                setSelectedMenuId(event.target.value);
-                setSelectedCategoryId("");
-              }}
-              className="h-8 shrink-0 rounded-lg border border-border bg-card px-2.5 text-xs"
-            >
-              <option value="">Todos los menús</option>
-              {menus
-                .filter((menu) => menu.status !== "INACTIVE")
-                .map((menu) => (
-                  <option key={menu.id ?? menu.name} value={menu.id ?? ""}>
-                    {menu.name}
-                  </option>
-                ))}
-            </select>
+          <div className="flex h-[52px] shrink-0 items-center gap-5 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <button
               type="button"
-              aria-pressed={!selectedCategoryId}
-              onClick={() => setSelectedCategoryId("")}
-              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs ${
-                !selectedCategoryId
-                  ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-                  : "border-border text-muted-foreground"
+              aria-pressed={!selectedMenuId}
+              onClick={() => {
+                setSelectedMenuId("");
+                setSelectedCategoryId("");
+              }}
+              className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                !selectedMenuId
+                  ? "border-app-tint text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              Todas
+              Todos
             </button>
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                aria-pressed={selectedCategoryId === category.id}
-                onClick={() => setSelectedCategoryId(category.id)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs ${
-                  selectedCategoryId === category.id
-                    ? "border-accent-brand bg-accent-brand/10 text-accent-brand"
-                    : "border-border text-muted-foreground"
-                }`}
-              >
-                {category.name}
-              </button>
-            ))}
+            {menus
+              .filter((menu) => menu.status !== "INACTIVE")
+              .map((menu) => {
+                const menuId = menu.id ?? "";
+                const active = selectedMenuId === menuId;
+                return (
+                  <button
+                    key={menu.id ?? menu.name}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedMenuId(menuId);
+                      setSelectedCategoryId("");
+                    }}
+                    className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                      active
+                        ? "border-app-tint text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {menu.name}
+                  </button>
+                );
+              })}
+
+            {categories.length > 0 && (
+              <>
+                <span aria-hidden="true" className="h-4 w-px shrink-0 bg-border" />
+                <button
+                  type="button"
+                  aria-pressed={!selectedCategoryId}
+                  onClick={() => setSelectedCategoryId("")}
+                  className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                    !selectedCategoryId
+                      ? "border-app-tint text-foreground"
+                      : "border-transparent text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  Todas
+                </button>
+                {categories.map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    aria-pressed={selectedCategoryId === category.id}
+                    onClick={() => setSelectedCategoryId(category.id)}
+                    className={`flex h-full shrink-0 items-center border-b-2 text-sm font-medium transition-colors ${
+                      selectedCategoryId === category.id
+                        ? "border-app-tint text-foreground"
+                        : "border-transparent text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {category.name}
+                  </button>
+                ))}
+              </>
+            )}
           </div>
 
           <main

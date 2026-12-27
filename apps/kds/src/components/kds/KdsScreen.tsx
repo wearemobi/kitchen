@@ -321,7 +321,10 @@ export default function KdsScreen({
       />
 
       {stations.length > 0 && (
-        <nav aria-label="Estaciones de cocina" className="flex gap-2 overflow-x-auto border-b border-border bg-card/60 px-4 py-2">
+        <nav
+          aria-label="Estaciones de cocina"
+          className="flex h-[52px] shrink-0 items-center gap-5 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {navStations.map((station) => {
             const count = (station.tickets ?? []).filter((t) => t.status === "PENDING").length;
             const active = station.id === activeStationId;
@@ -334,11 +337,11 @@ export default function KdsScreen({
                 aria-pressed={active}
                 data-has-new={hasNew ? "true" : undefined}
                 className={cn(
-                  "flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-colors",
+                  "flex h-full shrink-0 items-center gap-2 whitespace-nowrap border-b-2 text-sm font-medium transition-colors",
                   active
-                    ? "bg-accent-brand text-accent-brand-foreground shadow-xs"
-                    : "border border-border bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
-                  hasNew && "animate-pulse border-amber-500 bg-amber-500/15 text-amber-700 ring-2 ring-amber-400/60 dark:border-amber-400 dark:text-amber-200",
+                    ? "border-app-tint text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
+                  hasNew && "animate-pulse border-amber-500 text-amber-700 dark:text-amber-300",
                 )}
               >
                 {station.id === "__all__" ? (
