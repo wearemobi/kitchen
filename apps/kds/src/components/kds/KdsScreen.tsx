@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChefHat, History, LayoutGrid, RefreshCw } from "lucide-react";
 import { SatelliteHeader } from "@wearemobi/satellite";
-import { Badge, Button, cn, type ThemeMode } from "@wearemobi/ui";
+import { Badge, cn, type ThemeMode } from "@wearemobi/ui";
 import { fetchBoard, fetchBusinesses, fireTransition, resolveTenantId, storeBusinessId, storedBusinessId, urlBusinessId, type BoardResponse, type Business, type Station, type Ticket, type TicketTransition } from "../../lib/api";
 import { useAuthStore } from "../../store/auth";
 import { consolidateItems, detectNewTicketIds, resolveBoardRefreshSelection, stationStartTime } from "../../lib/board";
