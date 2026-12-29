@@ -17,6 +17,7 @@ type ListedOrder = NonNullable<
  */
 export type OpenOrder = ListedOrder & {
   document_type?: string;
+  dte_status?: string;
   control_number?: string | null;
 };
 
@@ -252,7 +253,8 @@ export default function OpenOrdersDialog({
                         <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                           Liquidada en Caja
                         </span>
-                        {order.document_type === "NONE" || !order.control_number ? (
+                        {order.document_type === "NONE" ||
+                        (order.dte_status ?? "").toUpperCase() === "PENDING" ? (
                           <span className="inline-flex w-fit items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
                             Ticket · Pendiente DTE
                           </span>
