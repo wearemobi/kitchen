@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { PaymentForm, PaymentReceipt } from "@wearemobi/pay/ui";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@wearemobi/pay";
 import type { paths } from "@wearemobi/api";
 import { API_BASE_URL, api, resolveTenantId } from "../../lib/api";
+import { fetchAllowDeferredDte } from "../../lib/organization";
 import { useAuthStore } from "../../store/auth";
 import type { OpenOrder } from "./OpenOrdersDialog";
 
@@ -97,15 +98,30 @@ async function checkoutOrder(
 
 function toReceipt(response: CheckoutOrderResponse, submission: PaymentSubmission): ReceiptSummary {
   const document = response.fiscal_document;
+  const totalScaled =
+    parseMoney(response.total_amount) ?? parseMoney(response.total_paid) ?? submission.requiredScaled;
+  const changeDueScaled = parseMoney(response.change_amount) ?? submission.changeDueScaled;
+  const issuedAt = new Date().toISOString();
+
+  if (submission.documentType === "NONE" || !document) {
+    return {
+      status: "ticket",
+      documentType: "NONE",
+      totalScaled,
+      changeDueScaled,
+      issuedAt,
+    };
+  }
+
   return {
-    status: document?.mh_status === "STAMPED" ? "stamped" : "pending",
-    documentType: document?.document_type === "03" ? "03" : submission.documentType,
-    totalScaled: parseMoney(response.total_amount) ?? parseMoney(response.total_paid) ?? submission.requiredScaled,
-    controlNumber: document?.control_number,
+    status: document.mh_status === "STAMPED" ? "stamped" : "pending",
+    documentType: document.document_type === "03" ? "03" : submission.documentType,
+    totalScaled,
+    controlNumber: document.control_number,
     tipScaled: parseMoney(response.tip_amount) ?? submission.tipScaled,
-    changeDueScaled: parseMoney(response.change_amount) ?? submission.changeDueScaled,
+    changeDueScaled,
     customerName: submission.customer?.name,
-    issuedAt: new Date().toISOString(),
+    issuedAt,
   };
 }
 
@@ -116,8 +132,23 @@ export default function OrderPaymentDialog({
 }: OrderPaymentDialogProps) {
   const [checkoutResponse, setCheckoutResponse] = useState<CheckoutOrderResponse | null>(null);
   const [receipt, setReceipt] = useState<ReceiptSummary | null>(null);
+  const [allowDeferredDte, setAllowDeferredDte] = useState(false);
 
   const controlNumber = checkoutResponse?.fiscal_document?.control_number;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAllowDeferredDte()
+      .then((allowed) => {
+        if (!cancelled) setAllowDeferredDte(allowed);
+      })
+      .catch(() => {
+        if (!cancelled) setAllowDeferredDte(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function handleConfirm(submission: PaymentSubmission) {
     if (!order.id) throw new Error("La orden no tiene identificador.");
@@ -181,6 +212,10 @@ export default function OrderPaymentDialog({
   }
 
   if (receipt) {
+    const showFiscalActions =
+      Boolean(checkoutResponse?.fiscal_document?.id) &&
+      receipt.documentType !== "NONE" &&
+      receipt.status !== "ticket";
     return (
       <div
         data-accent="kitchen"
@@ -204,8 +239,8 @@ export default function OrderPaymentDialog({
           </div>
           <PaymentReceipt
             summary={receipt}
-            onDownloadPdf={handleDownloadPdf}
-            onSendEmail={handleSendEmail}
+            onDownloadPdf={showFiscalActions ? handleDownloadPdf : undefined}
+            onSendEmail={showFiscalActions ? handleSendEmail : undefined}
             onClose={onClose}
           />
         </div>
@@ -239,6 +274,7 @@ export default function OrderPaymentDialog({
         <PaymentForm
           totalScaled={orderTotalScaled(order)}
           showDocumentType
+          showSkipDte={allowDeferredDte}
           showTip
           showMixedPayments
           onSearchCustomers={handleSearchCustomers}

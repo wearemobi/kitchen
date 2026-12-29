@@ -35,6 +35,19 @@ const checkoutResponse = {
   },
 };
 
+const ticketCheckoutResponse = {
+  order_id: "order-unpaid",
+  display_id: "#ORD-101",
+  status: "COMPLETED",
+  payment_status: "PAID",
+  total_amount: "10.0000",
+  total_paid: "10.0000",
+  change_amount: "0.0000",
+  tip_amount: "0.0000",
+  retail_order_id: "",
+  folio_number: 1052,
+};
+
 const unpaidOrder = {
   id: "order-unpaid",
   display_id: "#ORD-101",
@@ -48,6 +61,11 @@ describe("OrderPaymentDialog — SPEC-KSAT5 cobro de órdenes UNPAID", () => {
   beforeEach(() => {
     vi.mocked(api.POST).mockReset();
     vi.mocked(api.GET).mockReset();
+    vi.mocked(api.GET).mockResolvedValue({
+      data: { fiscal_metadata: { allow_deferred_dte: false } },
+      error: null,
+      response: {} as never,
+    } as never);
   });
 
   afterEach(() => {
@@ -122,5 +140,56 @@ describe("OrderPaymentDialog — SPEC-KSAT5 cobro de órdenes UNPAID", () => {
     const lastCall = calls[calls.length - 1];
     expect(lastCall[0]).toBe("/v1/customers");
     expect((lastCall[1] as { params: { query: { search: string } } }).params.query.search).toBe("Ana");
+  });
+
+  it("oculta Sin DTE por defecto cuando allow_deferred_dte es false", async () => {
+    render(<OrderPaymentDialog order={unpaidOrder} onClose={() => {}} />);
+
+    await screen.findByRole("button", { name: "Confirmar y Emitir" });
+    await waitFor(() =>
+      expect(api.GET).toHaveBeenCalledWith(
+        "/v1/organization",
+        expect.objectContaining({
+          params: expect.objectContaining({ header: { "X-Tenant-Id": "tenant-1" } }),
+        }),
+      ),
+    );
+    expect(screen.queryByRole("button", { name: "Sin DTE · Ticket" })).toBeNull();
+  });
+
+  it("permite cobrar con document_type NONE y muestra recibo ticket sin PDF ni correo", async () => {
+    vi.mocked(api.GET).mockResolvedValue({
+      data: { fiscal_metadata: { allow_deferred_dte: true } },
+      error: null,
+      response: {} as never,
+    } as never);
+    vi.mocked(api.POST).mockResolvedValue({
+      data: ticketCheckoutResponse,
+      error: null,
+      response: {} as never,
+    });
+    const onCompleted = vi.fn();
+
+    render(
+      <OrderPaymentDialog order={unpaidOrder} onClose={() => {}} onCompleted={onCompleted} />,
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Sin DTE · Ticket" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar Cobro" }));
+
+    await waitFor(() => expect(api.POST).toHaveBeenCalledTimes(1));
+    expect(api.POST).toHaveBeenCalledWith(
+      "/v1/orders/{id}/checkout",
+      expect.objectContaining({
+        body: expect.objectContaining({ document_type: "NONE" }),
+      }),
+    );
+    expect(onCompleted).toHaveBeenCalled();
+
+    expect(await screen.findByTestId("receipt-status")).toHaveTextContent("Ticket Interno");
+    expect(screen.getByText("Ticket de Venta (Sin DTE)")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Descargar PDF" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Enviar por correo" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Listo / Cerrar" })).toBeTruthy();
   });
 });
