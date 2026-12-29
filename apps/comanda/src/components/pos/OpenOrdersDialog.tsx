@@ -17,6 +17,7 @@ type ListedOrder = NonNullable<
  */
 export type OpenOrder = ListedOrder & {
   document_type?: string;
+  control_number?: string | null;
 };
 
 interface OpenOrdersDialogProps {
@@ -246,17 +247,22 @@ export default function OpenOrdersDialog({
                     {isPaid ? (
                       <div
                         role="status"
-                        className="flex flex-col gap-0.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs"
+                        className="flex flex-col items-start gap-0.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-2 text-xs"
                       >
                         <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                           Liquidada en Caja
                         </span>
+                        {order.document_type === "NONE" || !order.control_number ? (
+                          <span className="inline-flex w-fit items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                            Ticket · Pendiente DTE
+                          </span>
+                        ) : null}
                         {order.retail_folio ? (
                           <span className="text-muted-foreground">
                             Folio: {order.retail_folio}
                           </span>
                         ) : null}
-                        {order.document_type ? (
+                        {order.document_type && order.document_type !== "NONE" ? (
                           <span className="text-muted-foreground">
                             Documento: {order.document_type}
                           </span>
